@@ -1,6 +1,7 @@
 modLoader="javafml"
 loaderVersion="[62,)"
 license="${mod_license}"
+clientSideOnly=true
 
 [[mods]]
 modId="${mod_id}"
