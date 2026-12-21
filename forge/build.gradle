@@ -1,0 +1,82 @@
+plugins {
+    id 'java-library'
+    id 'net.minecraftforge.gradle' version "${forgegradle_version}"
+}
+
+base {
+    archivesName = "${rootProject.property('mod_id')}-forge"
+}
+
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(Integer.parseInt(rootProject.property('java_version')))
+    }
+    withSourcesJar()
+}
+
+sourceSets {
+    main {
+        java {
+            srcDir rootProject.file('common/src/main/java')
+        }
+        resources {
+            srcDir rootProject.file('common/src/main/resources')
+        }
+    }
+}
+
+repositories {
+    minecraft.mavenizer(repositories)
+    maven {
+        name = 'MinecraftForge'
+        url = 'https://maven.minecraftforge.net/'
+    }
+    maven {
+        name = 'Mojang'
+        url = 'https://libraries.minecraft.net/'
+    }
+    mavenCentral()
+}
+
+dependencies {
+    implementation minecraft.dependency("net.minecraftforge:forge:${rootProject.property('minecraft_version')}-${rootProject.property('forge_version')}")
+}
+
+processResources {
+    def props = [
+        mod_id: rootProject.property('mod_id'),
+        mod_name: rootProject.property('mod_name'),
+        mod_version: rootProject.property('mod_version'),
+        mod_author: rootProject.property('mod_author'),
+        mod_contributors: rootProject.property('mod_contributors'),
+        mod_license: rootProject.property('mod_license'),
+        mod_description: rootProject.property('mod_description'),
+    ]
+    inputs.properties props
+
+    filesMatching(['META-INF/mods.toml', 'pack.mcmeta']) {
+        expand props
+    }
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+    options.release = Integer.parseInt(rootProject.property('java_version'))
+}
+
+jar {
+    manifest {
+        attributes([
+            'Specification-Title'     : rootProject.property('mod_id'),
+            'Specification-Vendor'    : rootProject.property('mod_author'),
+            'Specification-Version'   : '1',
+            'Implementation-Title'    : project.name,
+            'Implementation-Version'  : rootProject.property('mod_version'),
+            'Implementation-Vendor'   : rootProject.property('mod_author'),
+        ])
+    }
+    from(rootProject.file('LICENSE')) {
+        rename { "${it}_${base.archivesName.get()}" }
+    }
+    from(rootProject.file('THIRD_PARTY_NOTICES.md'))
+}

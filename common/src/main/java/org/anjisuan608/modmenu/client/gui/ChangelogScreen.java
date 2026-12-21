@@ -1,0 +1,110 @@
+package org.anjisuan608.modmenu.client.gui;
+
+import static net.minecraft.network.chat.Component.translatable;
+
+import org.anjisuan608.modmenu.MapleModMenu;
+import org.anjisuan608.modmenu.api.ModDisplayInfo;
+import org.anjisuan608.modmenu.compat.VersionCheckInfo;
+import org.anjisuan608.modmenu.compat.WidgetCompat;
+import java.net.URI;
+import java.net.URISyntaxException;
+import java.util.Map;
+import net.minecraft.ChatFormatting;
+import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.components.FocusableTextWidget;
+import net.minecraft.client.gui.components.ScrollableLayout;
+import net.minecraft.client.gui.layouts.HeaderAndFooterLayout;
+import net.minecraft.client.gui.layouts.LinearLayout;
+import net.minecraft.client.gui.screens.ConfirmLinkScreen;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.network.chat.CommonComponents;
+import net.minecraft.network.chat.Component;
+import org.jspecify.annotations.Nullable;
+
+/**
+ * Displays available update changelog entries for a mod.
+ * Ported from NeoForge PR #3073 ({@code ChangelogScreen}).
+ */
+public class ChangelogScreen extends Screen {
+    private final @Nullable Screen lastScreen;
+    private final ModDisplayInfo info;
+    private final VersionCheckInfo checkInfo;
+
+    @Nullable
+    private HeaderAndFooterLayout layout;
+
+    public ChangelogScreen(@Nullable Screen lastScreen, ModDisplayInfo info, VersionCheckInfo checkInfo) {
+        super(Component.translatable("neoforge.screen.mods.changelog.title", info.displayName()));
+        this.lastScreen = lastScreen;
+        this.info = info;
+        this.checkInfo = checkInfo;
+    }
+
+    @Override
+    protected void init() {
+        super.init();
+
+        this.layout = new HeaderAndFooterLayout(this);
+        this.layout.addTitleHeader(Component.translatable("neoforge.screen.mods.changelog.title", info.displayName()), this.font);
+
+        final LinearLayout footer = layout.addToFooter(new LinearLayout(0, 0, LinearLayout.Orientation.HORIZONTAL));
+        footer.spacing(4).defaultCellSetting().paddingTop(5);
+
+        final Button updateSiteButton = footer.addChild(Button.builder(translatable("neoforge.screen.mods.changelog.open_site"),
+                _ -> {
+                    if (this.checkInfo.updateUrl() != null) {
+                        ConfirmLinkScreen.confirmLinkNow(this, URI.create(this.checkInfo.updateUrl()));
+                    }
+                }).build());
+        updateSiteButton.active = false;
+        if (checkInfo.updateUrl() != null) {
+            try {
+                new URI(checkInfo.updateUrl());
+                updateSiteButton.active = true;
+            } catch (URISyntaxException e) {
+                MapleModMenu.LOGGER.warn("Failed to create update site URI for mod {} update checker: {}", info.id(), checkInfo.updateUrl());
+            }
+        }
+        footer.addChild(Button.builder(CommonComponents.GUI_BACK, _ -> this.onClose()).build());
+
+        final LinearLayout body = new LinearLayout(0, 0, LinearLayout.Orientation.VERTICAL).spacing(4);
+
+        if (checkInfo.changes().isEmpty()) {
+            body.addChild(FocusableTextWidget.builder(Component.translatable("neoforge.screen.mods.changelog.no_changelog").withStyle(ChatFormatting.ITALIC), this.font)
+                    .alwaysShowBorder(false)
+                    .backgroundFill(FocusableTextWidget.BackgroundFill.NEVER)
+                    .maxWidth(310)
+                    .build()
+                    .setCentered(false));
+        } else {
+            for (Map.Entry<String, String> updateEntry : checkInfo.changes().entrySet()) {
+                body.addChild(FocusableTextWidget.builder(Component.translatable("neoforge.screen.mods.changelog.entry",
+                        Component.literal(updateEntry.getKey()).withStyle(ChatFormatting.BOLD),
+                        Component.literal(updateEntry.getValue())),
+                        this.font)
+                        .alwaysShowBorder(false)
+                        .backgroundFill(FocusableTextWidget.BackgroundFill.NEVER)
+                        .maxWidth(310)
+                        .build()
+                        .setCentered(false));
+            }
+        }
+
+        layout.addToContents(new ScrollableLayout(this.minecraft, body, this.layout.getContentHeight())).setMinWidth(310);
+
+        this.layout.visitWidgets(this::addRenderableWidget);
+        this.repositionElements();
+    }
+
+    @Override
+    protected void repositionElements() {
+        if (this.layout != null) {
+            this.layout.arrangeElements();
+        }
+    }
+
+    @Override
+    public void onClose() {
+        WidgetCompat.setScreen(this.minecraft, this.lastScreen);
+    }
+}

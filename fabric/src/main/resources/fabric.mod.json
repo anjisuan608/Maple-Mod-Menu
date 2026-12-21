@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "id": "${mod_id}",
+  "version": "${mod_version}",
+  "name": "${mod_name}",
+  "description": "${mod_description}",
+  "authors": [
+    "${mod_author}"
+  ],
+  "contributors": [
+    "${mod_contributors}"
+  ],
+  "license": "${mod_license}",
+  "environment": "client",
+  "entrypoints": {
+    "client": [
+      "org.anjisuan608.modmenu.fabric.MapleModMenuFabric"
+    ],
+    "modmenu": [
+      "org.anjisuan608.modmenu.fabric.FabricModMenuCompat"
+    ]
+  },
+  "depends": {
+    "fabricloader": ">=0.18.4",
+    "minecraft": ">=26.1 <=26.4.1",
+    "java": ">=25",
+    "fabric-screen-api-v1": "*"
+  },
+  "provides": [
+    "modmenu"
+  ]
+}

@@ -1,0 +1,69 @@
+plugins {
+    id 'net.fabricmc.fabric-loom' version "${loom_version}"
+}
+
+base {
+    archivesName = "${rootProject.property('mod_id')}-fabric"
+}
+
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(Integer.parseInt(rootProject.property('java_version')))
+    }
+    withSourcesJar()
+}
+
+sourceSets {
+    main {
+        java {
+            srcDir rootProject.file('common/src/main/java')
+        }
+        resources {
+            srcDir rootProject.file('common/src/main/resources')
+        }
+    }
+}
+
+repositories {
+    maven {
+        name = 'Fabric'
+        url = 'https://maven.fabricmc.net/'
+    }
+    mavenCentral()
+}
+
+dependencies {
+    minecraft "com.mojang:minecraft:${rootProject.property('minecraft_version')}"
+    implementation "net.fabricmc:fabric-loader:${rootProject.property('fabric_loader_version')}"
+    implementation "net.fabricmc.fabric-api:fabric-api:${rootProject.property('fabric_api_version')}"
+}
+
+processResources {
+    def props = [
+        mod_id: rootProject.property('mod_id'),
+        mod_name: rootProject.property('mod_name'),
+        mod_version: rootProject.property('mod_version'),
+        mod_author: rootProject.property('mod_author'),
+        mod_contributors: rootProject.property('mod_contributors'),
+        mod_license: rootProject.property('mod_license'),
+        mod_description: rootProject.property('mod_description'),
+    ]
+    inputs.properties props
+
+    filesMatching('fabric.mod.json') {
+        expand props
+    }
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+    options.release = Integer.parseInt(rootProject.property('java_version'))
+}
+
+jar {
+    from(rootProject.file('LICENSE')) {
+        rename { "${it}_${base.archivesName.get()}" }
+    }
+    from(rootProject.file('LICENSE_MODMENU'))
+    from(rootProject.file('THIRD_PARTY_NOTICES.md'))
+}

@@ -1,0 +1,11 @@
+plugins {
+    id 'base'
+}
+
+group = property('mod_group')
+version = property('mod_version')
+
+subprojects {
+    group = rootProject.property('mod_group')
+    version = rootProject.property('mod_version')
+}

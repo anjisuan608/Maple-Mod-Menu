@@ -1,0 +1,103 @@
+name: CI
+
+on:
+  push:
+    branches:
+      - '**'
+    tags:
+      - 'v*'
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      version_override:
+        description: 'Optional version override (leave empty for 26-dev-<sha>)'
+        required: false
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    name: Build (Fabric & Forge)
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Compute build version
+        id: version
+        shell: bash
+        run: |
+          if [[ "${GITHUB_EVENT_NAME}" == "push" && "${GITHUB_REF}" == refs/tags/v* ]]; then
+            RAW_TAG="${GITHUB_REF_NAME}"
+            CLEAN_TAG="${RAW_TAG#v}"
+            VERSION="26-${CLEAN_TAG}"
+            IS_RELEASE="true"
+          elif [[ "${GITHUB_EVENT_NAME}" == "pull_request" ]]; then
+            SHORT_SHA="${GITHUB_HEAD_SHA_OVERRIDE:-${{ github.event.pull_request.head.sha }}}"
+            SHORT_SHA="${SHORT_SHA:0:6}"
+            VERSION="26-pr-${SHORT_SHA}"
+            IS_RELEASE="false"
+          elif [[ "${GITHUB_EVENT_NAME}" == "workflow_dispatch" && -n "${{ inputs.version_override }}" ]]; then
+            VERSION="${{ inputs.version_override }}"
+            IS_RELEASE="false"
+          else
+            SHORT_SHA="${GITHUB_SHA:0:6}"
+            VERSION="26-dev-${SHORT_SHA}"
+            IS_RELEASE="false"
+          fi
+
+          echo "version=${VERSION}" >> "${GITHUB_OUTPUT}"
+          echo "is_release=${IS_RELEASE}" >> "${GITHUB_OUTPUT}"
+          echo "tag=${GITHUB_REF_NAME}" >> "${GITHUB_OUTPUT}"
+          echo "Computed version: ${VERSION} (is_release=${IS_RELEASE})"
+
+      - name: Set up JDK 25
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'liberica'
+          java-version: '25'
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Build Fabric & Forge jars
+        run: |
+          chmod +x gradlew
+          ./gradlew :fabric:build :forge:build \
+            -Pmod_version="${{ steps.version.outputs.version }}" \
+            --no-daemon
+
+      - name: Collect release artifacts
+        shell: bash
+        run: |
+          mkdir -p dist
+          cp fabric/build/libs/maplemodmenu-fabric-${{ steps.version.outputs.version }}.jar dist/
+          cp forge/build/libs/maplemodmenu-forge-${{ steps.version.outputs.version }}.jar dist/
+          cp fabric/build/libs/maplemodmenu-fabric-${{ steps.version.outputs.version }}-sources.jar dist/
+          cp forge/build/libs/maplemodmenu-forge-${{ steps.version.outputs.version }}-sources.jar dist/
+          ls -lh dist/
+
+      - name: Upload build artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: maplemodmenu-${{ steps.version.outputs.version }}
+          path: dist/*.jar
+
+      - name: Create GitHub Release
+        if: steps.version.outputs.is_release == 'true'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ steps.version.outputs.tag }}
+          name: Maple Mod Menu - ${{ steps.version.outputs.tag }}
+          generate_release_notes: true
+          prerelease: ${{ contains(steps.version.outputs.tag, '-') }}
+          files: |
+            dist/maplemodmenu-fabric-${{ steps.version.outputs.version }}.jar
+            dist/maplemodmenu-forge-${{ steps.version.outputs.version }}.jar
+            dist/maplemodmenu-fabric-${{ steps.version.outputs.version }}-sources.jar
+            dist/maplemodmenu-forge-${{ steps.version.outputs.version }}-sources.jar
