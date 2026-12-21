@@ -37,5 +37,11 @@
   "maplemodmenu.config.maxLogoAspectRatio.tooltip": "允許非正方形時，寬高比最大值（1.0 ~ 8.0）。",
   "maplemodmenu.config.error.fileSize": "檔案大小無效（請輸入 1024 ~ 10485760）。",
   "maplemodmenu.config.error.dimension": "圖示尺寸無效（請輸入 16 ~ 4096）。",
-  "maplemodmenu.config.error.aspectRatio": "長寬比無效（請輸入 1.0 ~ 8.0）。"
+  "maplemodmenu.config.error.aspectRatio": "長寬比無效（請輸入 1.0 ~ 8.0）。",
+  "maplemodmenu.config.fabric.enableUpdateChecks": "啟用更新檢查",
+  "maplemodmenu.config.fabric.enableUpdateChecks.tooltip": "在背景執行 Mod Menu 的 UpdateChecker 更新檢查器並顯示更新標記。",
+  "maplemodmenu.config.fabric.showLibraries": "顯示前置模組",
+  "maplemodmenu.config.fabric.showLibraries.tooltip": "在模組清單中顯示前置/函式庫模組。",
+  "maplemodmenu.badge.client": "用戶端",
+  "maplemodmenu.badge.library": "前置"
 }

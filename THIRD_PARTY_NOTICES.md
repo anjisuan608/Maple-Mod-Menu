@@ -13,7 +13,7 @@ The following third-party open-source projects were referenced, ported, or imple
 ## 2. Mod Menu (Fabric Edition Only)
 - **Repository:** https://github.com/TerraformersMC/ModMenu
 - **License:** MIT License
-- **Usage:** The Fabric edition implements the public API contract (`com.terraformersmc.modmenu.api.*`: `ModMenuApi`, `ConfigScreenFactory`, `UpdateChecker`, `UpdateInfo`, `UpdateChannel`) and reads Mod Menu-compatible `fabric.mod.json` metadata (`contact.homepage`, `contact.issues`, `custom.modmenu.*`, `modmenu.descriptionTranslation.*`) for interoperability with Fabric mods.
+- **Usage:** The Fabric edition implements the public API contract (`com.terraformersmc.modmenu.api.*`: `ModMenuApi`, `ConfigScreenFactory`, `UpdateChecker`, `UpdateInfo`, `UpdateChannel`), reads Mod Menu-compatible `fabric.mod.json` metadata (`contact.homepage`, `contact.issues`, `custom.modmenu.badges`, `custom.modmenu.parent`, `modmenu.descriptionTranslation.*`), and mirrors Mod Menu's conventions for `Client` / `Library` badge classification (including `fabric-api:module-lifecycle` and `fabric-loom:generated`), parent/child mod folding, and library visibility (`showLibraries`) for interoperability with Fabric mods. No Mod Menu textures or UI widget code are copied.
 - **License Text:** See [LICENSE_MODMENU](LICENSE_MODMENU).
 
 ## 3. Minecraft Forge Icon (Forge Edition Only)

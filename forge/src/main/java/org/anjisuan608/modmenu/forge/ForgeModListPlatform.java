@@ -1,8 +1,10 @@
 package org.anjisuan608.modmenu.forge;
 
-import org.anjisuan608.modmenu.api.ModDisplayInfo;
-import org.anjisuan608.modmenu.api.ModListPlatform;
-import org.anjisuan608.modmenu.compat.VersionCheckInfo;
+import com.mojang.blaze3d.platform.NativeImage;
+import java.io.ByteArrayInputStream;
+import java.io.ByteArrayOutputStream;
+import java.io.IOException;
+import java.io.InputStream;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -12,15 +14,27 @@ import java.util.Optional;
 import java.util.function.UnaryOperator;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.renderer.texture.TextureManager;
+import net.minecraft.resources.Identifier;
+import net.minecraft.server.packs.resources.IoSupplier;
+import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraftforge.client.ConfigScreenHandler;
 import net.minecraftforge.fml.ModContainer;
 import net.minecraftforge.fml.ModList;
 import net.minecraftforge.fml.VersionChecker;
 import net.minecraftforge.fml.loading.FMLPaths;
+import org.anjisuan608.modmenu.MapleModMenu;
+import org.anjisuan608.modmenu.api.ImageResource;
+import org.anjisuan608.modmenu.api.ModDisplayInfo;
+import org.anjisuan608.modmenu.api.ModListPlatform;
+import org.anjisuan608.modmenu.client.gui.ModListScreen;
+import org.anjisuan608.modmenu.compat.TextureCompat;
+import org.anjisuan608.modmenu.compat.VersionCheckInfo;
 import org.jspecify.annotations.Nullable;
 
 /**
  * Forge implementation of {@link ModListPlatform}.
+ * Owns the Forge-exclusive compliant {@code logoFile}-to-icon fallback loader.
  */
 public class ForgeModListPlatform implements ModListPlatform {
     @Override
@@ -76,5 +90,92 @@ public class ForgeModListPlatform implements ModListPlatform {
     @Override
     public boolean isVersionCheckEnabled() {
         return true;
+    }
+
+    @Override
+    public TextureCompat.@Nullable LoadedImage loadFallbackIcon(
+            TextureManager textureManager,
+            ResourceManager resourceManager,
+            ModDisplayInfo displayInfo
+    ) {
+        if (!ForgeConfigManager.useLogoAsIconFallback()) {
+            return null;
+        }
+        if (!(displayInfo instanceof ForgeModDisplayInfo forgeInfo)) {
+            return null;
+        }
+        ImageResource logoResource = forgeInfo.logoFallback();
+        if (logoResource == null) {
+            return null;
+        }
+
+        final int maxBytes = ForgeConfigManager.maxLogoFileSizeBytes();
+        final int maxDim = ForgeConfigManager.maxLogoDimension();
+        final boolean requireSquare = ForgeConfigManager.requireSquareLogo();
+        final double maxRatio = ForgeConfigManager.maxLogoAspectRatio();
+
+        final IoSupplier<InputStream> resource = logoResource.get(resourceManager);
+        if (resource == null) {
+            return null;
+        }
+
+        final byte[] bytes;
+        try (InputStream stream = resource.get()) {
+            bytes = readLimitedBytes(stream, maxBytes);
+        } catch (IOException e) {
+            MapleModMenu.LOGGER.debug("Failed to read logo fallback {} for mod ID {}", logoResource, displayInfo.id(), e);
+            return null;
+        }
+        if (bytes == null || bytes.length == 0) {
+            MapleModMenu.LOGGER.debug("Skipping logo fallback {} for mod ID {}: exceeds max file size ({} bytes)",
+                    logoResource, displayInfo.id(), maxBytes);
+            return null;
+        }
+
+        final NativeImage image;
+        try (InputStream stream = new ByteArrayInputStream(bytes)) {
+            image = NativeImage.read(stream);
+        } catch (IOException e) {
+            MapleModMenu.LOGGER.debug("Failed to decode logo fallback {} for mod ID {}", logoResource, displayInfo.id(), e);
+            return null;
+        }
+
+        int w = image.getWidth();
+        int h = image.getHeight();
+        boolean compliant = w > 0 && h > 0 && w <= maxDim && h <= maxDim;
+        if (compliant && requireSquare) {
+            compliant = w == h;
+        } else if (compliant) {
+            double ratio = Math.max((double) w / h, (double) h / w);
+            compliant = ratio <= maxRatio;
+        }
+
+        if (!compliant) {
+            image.close();
+            MapleModMenu.LOGGER.debug("Skipping logo fallback {} ({}x{}) for mod ID {}: dimensions or aspect ratio not compliant",
+                    logoResource, w, h, displayInfo.id());
+            return null;
+        }
+
+        final Identifier sprite = Identifier.fromNamespaceAndPath(
+                MapleModMenu.MOD_ID,
+                "mod/icon/" + ModListScreen.sanitizeId(displayInfo.id())
+        );
+        return TextureCompat.register(textureManager, sprite, image, displayInfo.iconBlur());
+    }
+
+    private static byte @Nullable [] readLimitedBytes(InputStream stream, int maxBytes) throws IOException {
+        ByteArrayOutputStream out = new ByteArrayOutputStream(Math.min(maxBytes, 8192));
+        byte[] buffer = new byte[4096];
+        int total = 0;
+        int read;
+        while ((read = stream.read(buffer)) != -1) {
+            total += read;
+            if (total > maxBytes) {
+                return null;
+            }
+            out.write(buffer, 0, read);
+        }
+        return out.toByteArray();
     }
 }

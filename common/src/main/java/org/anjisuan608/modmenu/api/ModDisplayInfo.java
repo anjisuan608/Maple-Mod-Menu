@@ -1,6 +1,7 @@
 package org.anjisuan608.modmenu.api;
 
 import java.net.URI;
+import java.util.List;
 import net.minecraft.network.chat.Component;
 import org.jspecify.annotations.Nullable;
 
@@ -29,16 +30,6 @@ public interface ModDisplayInfo {
     @Nullable
     ImageResource icon();
 
-    /**
-     * Optional fallback logo resource (such as {@code logoFile} in {@code mods.toml})
-     * used as the mod list icon when {@link #icon()} is absent and the user enables
-     * the logo-as-icon fallback option with a compliant image.
-     */
-    @Nullable
-    default ImageResource logoFallback() {
-        return null;
-    }
-
     default boolean iconBlur() {
         return false;
     }
@@ -48,4 +39,25 @@ public interface ModDisplayInfo {
 
     @Nullable
     URI issuesUrl();
+
+    /**
+     * Optional badges (e.g. Client, Library) shown below the mod ID and version.
+     */
+    default List<ModBadge> badges() {
+        return List.of();
+    }
+
+    /**
+     * Optional parent mod ID used for child mod folding (Fabric Mod Menu compatibility).
+     */
+    default @Nullable String parentId() {
+        return null;
+    }
+
+    /**
+     * Whether this mod is considered a library / prerequisite mod.
+     */
+    default boolean isLibrary() {
+        return false;
+    }
 }

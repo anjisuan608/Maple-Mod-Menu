@@ -1,10 +1,13 @@
 package org.anjisuan608.modmenu.api;
 
-import org.anjisuan608.modmenu.compat.VersionCheckInfo;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.function.UnaryOperator;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.renderer.texture.TextureManager;
+import net.minecraft.server.packs.resources.ResourceManager;
+import org.anjisuan608.modmenu.compat.TextureCompat;
+import org.anjisuan608.modmenu.compat.VersionCheckInfo;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -22,4 +25,23 @@ public interface ModListPlatform {
     VersionCheckInfo getVersionCheckResult(String modId);
 
     boolean isVersionCheckEnabled();
+
+    /**
+     * Whether library / prerequisite mods should be visible in the list.
+     */
+    default boolean shouldShowLibraries() {
+        return true;
+    }
+
+    /**
+     * Optional platform-specific fallback icon loader invoked when {@link ModDisplayInfo#icon()} is {@code null}.
+     * Used exclusively by the Forge module for compliant {@code logoFile} fallback.
+     */
+    default TextureCompat.@Nullable LoadedImage loadFallbackIcon(
+            TextureManager textureManager,
+            ResourceManager resourceManager,
+            ModDisplayInfo displayInfo
+    ) {
+        return null;
+    }
 }

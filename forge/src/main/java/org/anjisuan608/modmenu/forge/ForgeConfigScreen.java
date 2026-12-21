@@ -1,4 +1,4 @@
-package org.anjisuan608.modmenu.client.gui;
+package org.anjisuan608.modmenu.forge;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.components.Button;
@@ -13,14 +13,13 @@ import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import org.anjisuan608.modmenu.compat.CycleButtonCompat;
 import org.anjisuan608.modmenu.compat.WidgetCompat;
-import org.anjisuan608.modmenu.config.MapleModMenuConfig;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Built-in configuration screen for Maple Mod Menu.
- * Shared between Forge's {@code ConfigScreenHandler} and Fabric's {@code ModMenuApi}.
+ * Forge-exclusive configuration screen for {@code iconFile} / {@code logoFile} fallback options.
+ * Registered via {@code ConfigScreenHandler.ConfigScreenFactory}.
  */
-public class MapleModMenuConfigScreen extends Screen {
+public class ForgeConfigScreen extends Screen {
     public record ConfigValues(
             boolean useLogoAsIconFallback,
             int maxLogoFileSizeBytes,
@@ -48,22 +47,18 @@ public class MapleModMenuConfigScreen extends Screen {
     private String maxLogoAspectRatioText;
 
     private @Nullable HeaderAndFooterLayout layout;
-    private @Nullable EditBox maxFileSizeBox;
-    private @Nullable EditBox maxDimensionBox;
-    private @Nullable EditBox maxAspectRatioBox;
     private @Nullable StringWidget errorLabel;
 
-    public MapleModMenuConfigScreen(@Nullable Screen lastScreen, SaveCallback saveCallback) {
+    public ForgeConfigScreen(@Nullable Screen lastScreen, SaveCallback saveCallback) {
         super(Component.translatable("maplemodmenu.config.title"));
         this.lastScreen = lastScreen;
         this.saveCallback = saveCallback;
 
-        MapleModMenuConfig current = MapleModMenuConfig.get();
-        this.useLogoAsIconFallback = current.useLogoAsIconFallback();
-        this.requireSquareLogo = current.requireSquareLogo();
-        this.maxLogoFileSizeText = Integer.toString(current.maxLogoFileSizeBytes());
-        this.maxLogoDimensionText = Integer.toString(current.maxLogoDimension());
-        this.maxLogoAspectRatioText = Double.toString(current.maxLogoAspectRatio());
+        this.useLogoAsIconFallback = ForgeConfigManager.useLogoAsIconFallback();
+        this.requireSquareLogo = ForgeConfigManager.requireSquareLogo();
+        this.maxLogoFileSizeText = Integer.toString(ForgeConfigManager.maxLogoFileSizeBytes());
+        this.maxLogoDimensionText = Integer.toString(ForgeConfigManager.maxLogoDimension());
+        this.maxLogoAspectRatioText = Double.toString(ForgeConfigManager.maxLogoAspectRatio());
     }
 
     @Override
@@ -80,7 +75,6 @@ public class MapleModMenuConfigScreen extends Screen {
         GridLayout.RowHelper rows = grid.createRowHelper(2);
         grid.defaultCellSetting().alignVerticallyMiddle();
 
-        // 1) useLogoAsIconFallback
         rows.addChild(label("maplemodmenu.config.useLogoAsIconFallback"));
         rows.addChild(CycleButtonCompat.createOnOffButton(
                 0, 0, CONTROL_WIDTH, ROW_HEIGHT,
@@ -89,21 +83,18 @@ public class MapleModMenuConfigScreen extends Screen {
                 Tooltip.create(Component.translatable("maplemodmenu.config.useLogoAsIconFallback.tooltip")),
                 (_, val) -> this.useLogoAsIconFallback = val));
 
-        // 2) maxLogoFileSizeBytes
         rows.addChild(label("maplemodmenu.config.maxLogoFileSizeBytes"));
-        this.maxFileSizeBox = numberBox("maplemodmenu.config.maxLogoFileSizeBytes", this.maxLogoFileSizeText);
-        this.maxFileSizeBox.setResponder(text -> this.maxLogoFileSizeText = text);
-        this.maxFileSizeBox.setTooltip(Tooltip.create(Component.translatable("maplemodmenu.config.maxLogoFileSizeBytes.tooltip")));
-        rows.addChild(this.maxFileSizeBox);
+        EditBox maxFileSizeBox = numberBox("maplemodmenu.config.maxLogoFileSizeBytes", this.maxLogoFileSizeText);
+        maxFileSizeBox.setResponder(text -> this.maxLogoFileSizeText = text);
+        maxFileSizeBox.setTooltip(Tooltip.create(Component.translatable("maplemodmenu.config.maxLogoFileSizeBytes.tooltip")));
+        rows.addChild(maxFileSizeBox);
 
-        // 3) maxLogoDimension
         rows.addChild(label("maplemodmenu.config.maxLogoDimension"));
-        this.maxDimensionBox = numberBox("maplemodmenu.config.maxLogoDimension", this.maxLogoDimensionText);
-        this.maxDimensionBox.setResponder(text -> this.maxLogoDimensionText = text);
-        this.maxDimensionBox.setTooltip(Tooltip.create(Component.translatable("maplemodmenu.config.maxLogoDimension.tooltip")));
-        rows.addChild(this.maxDimensionBox);
+        EditBox maxDimensionBox = numberBox("maplemodmenu.config.maxLogoDimension", this.maxLogoDimensionText);
+        maxDimensionBox.setResponder(text -> this.maxLogoDimensionText = text);
+        maxDimensionBox.setTooltip(Tooltip.create(Component.translatable("maplemodmenu.config.maxLogoDimension.tooltip")));
+        rows.addChild(maxDimensionBox);
 
-        // 4) requireSquareLogo
         rows.addChild(label("maplemodmenu.config.requireSquareLogo"));
         rows.addChild(CycleButtonCompat.createOnOffButton(
                 0, 0, CONTROL_WIDTH, ROW_HEIGHT,
@@ -112,12 +103,11 @@ public class MapleModMenuConfigScreen extends Screen {
                 Tooltip.create(Component.translatable("maplemodmenu.config.requireSquareLogo.tooltip")),
                 (_, val) -> this.requireSquareLogo = val));
 
-        // 5) maxLogoAspectRatio
         rows.addChild(label("maplemodmenu.config.maxLogoAspectRatio"));
-        this.maxAspectRatioBox = numberBox("maplemodmenu.config.maxLogoAspectRatio", this.maxLogoAspectRatioText);
-        this.maxAspectRatioBox.setResponder(text -> this.maxLogoAspectRatioText = text);
-        this.maxAspectRatioBox.setTooltip(Tooltip.create(Component.translatable("maplemodmenu.config.maxLogoAspectRatio.tooltip")));
-        rows.addChild(this.maxAspectRatioBox);
+        EditBox maxAspectRatioBox = numberBox("maplemodmenu.config.maxLogoAspectRatio", this.maxLogoAspectRatioText);
+        maxAspectRatioBox.setResponder(text -> this.maxLogoAspectRatioText = text);
+        maxAspectRatioBox.setTooltip(Tooltip.create(Component.translatable("maplemodmenu.config.maxLogoAspectRatio.tooltip")));
+        rows.addChild(maxAspectRatioBox);
 
         body.addChild(grid);
 

@@ -2,16 +2,20 @@ package org.anjisuan608.modmenu.fabric;
 
 import org.anjisuan608.modmenu.MapleModMenu;
 import org.anjisuan608.modmenu.api.ImageResource;
+import org.anjisuan608.modmenu.api.ModBadge;
 import org.anjisuan608.modmenu.api.ModDisplayInfo;
 import java.net.URI;
 import java.net.URISyntaxException;
 import java.nio.file.Path;
+import java.util.ArrayList;
 import java.util.Collection;
+import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
 import net.fabricmc.loader.api.ModContainer;
 import net.fabricmc.loader.api.metadata.ContactInformation;
 import net.fabricmc.loader.api.metadata.CustomValue;
+import net.fabricmc.loader.api.metadata.ModEnvironment;
 import net.fabricmc.loader.api.metadata.ModMetadata;
 import net.fabricmc.loader.api.metadata.Person;
 import net.minecraft.client.gui.components.LogoRenderer;
@@ -137,16 +141,6 @@ public class FabricModDisplayInfo implements ModDisplayInfo {
     }
 
     @Override
-    public @Nullable ImageResource logoFallback() {
-        if (id().equals(Identifier.DEFAULT_NAMESPACE)) {
-            return null;
-        }
-        Optional<String> logoPath = getCustomString("maplemodmenu", "logoFile")
-                .or(() -> getCustomString("modmenu", "logo"));
-        return logoPath.map(this::resolveImage).orElse(null);
-    }
-
-    @Override
     public boolean iconBlur() {
         return getCustomBoolean("maplemodmenu", "iconBlur").orElse(false);
     }
@@ -171,6 +165,80 @@ public class FabricModDisplayInfo implements ModDisplayInfo {
         return contact.get("issues")
                 .map(url -> parseUri(url, "issues"))
                 .orElse(null);
+    }
+
+    @Override
+    public boolean isLibrary() {
+        if (id().equals("fabric-api")) {
+            return true;
+        }
+        if (metadata.containsCustomValue("fabric-api:module-lifecycle")
+                || metadata.containsCustomValue("fabric-loom:generated")) {
+            return true;
+        }
+        if (metadata.containsCustomValue("modmenu")) {
+            CustomValue mm = metadata.getCustomValue("modmenu");
+            if (mm.getType() == CustomValue.CvType.OBJECT) {
+                CustomValue badgesVal = mm.getAsObject().get("badges");
+                if (badgesVal != null && badgesVal.getType() == CustomValue.CvType.ARRAY) {
+                    for (CustomValue entry : badgesVal.getAsArray()) {
+                        if (entry.getType() == CustomValue.CvType.STRING
+                                && "library".equalsIgnoreCase(entry.getAsString())) {
+                            return true;
+                        }
+                    }
+                }
+            }
+        }
+        return false;
+    }
+
+    @Override
+    public List<ModBadge> badges() {
+        List<ModBadge> result = new ArrayList<>(2);
+        if (isLibrary()) {
+            result.add(ModBadge.LIBRARY);
+        }
+        if (metadata.getEnvironment() == ModEnvironment.CLIENT && !id().equals(Identifier.DEFAULT_NAMESPACE)) {
+            result.add(ModBadge.CLIENT);
+        }
+        return result;
+    }
+
+    @Override
+    public @Nullable String parentId() {
+        if (metadata.containsCustomValue("modmenu")) {
+            CustomValue mm = metadata.getCustomValue("modmenu");
+            if (mm.getType() == CustomValue.CvType.OBJECT) {
+                CustomValue parentVal = mm.getAsObject().get("parent");
+                if (parentVal != null) {
+                    String resolved = null;
+                    if (parentVal.getType() == CustomValue.CvType.STRING) {
+                        resolved = parentVal.getAsString();
+                    } else if (parentVal.getType() == CustomValue.CvType.OBJECT) {
+                        CustomValue idVal = parentVal.getAsObject().get("id");
+                        if (idVal != null && idVal.getType() == CustomValue.CvType.STRING) {
+                            resolved = idVal.getAsString();
+                        }
+                    }
+                    if (resolved != null && !resolved.isBlank() && !resolved.equals(id())) {
+                        return resolved;
+                    }
+                }
+            }
+        }
+        if (metadata.containsCustomValue("fabric-api:module-lifecycle") && !id().equals("fabric-api")) {
+            return "fabric-api";
+        }
+        // Fallback: treat nested Jar-in-Jar sub-mods (e.g. bundled common/library jars) as children of their containing mod
+        Optional<ModContainer> containing = container.getContainingMod();
+        if (containing.isPresent()) {
+            String containingId = containing.get().getMetadata().getId();
+            if (containingId != null && !containingId.isBlank() && !containingId.equals(id())) {
+                return containingId;
+            }
+        }
+        return null;
     }
 
     private @Nullable ImageResource resolveImage(String path) {

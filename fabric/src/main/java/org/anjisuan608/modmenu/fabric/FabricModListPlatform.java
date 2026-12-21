@@ -77,6 +77,9 @@ public class FabricModListPlatform implements ModListPlatform {
 
     @Override
     public @Nullable VersionCheckInfo getVersionCheckResult(String modId) {
+        if (!FabricConfigManager.get().enableUpdateChecks()) {
+            return null;
+        }
         ensureEntrypointsLoaded();
         startUpdateChecksIfNeeded();
         return updateResults.get(modId);
@@ -84,7 +87,12 @@ public class FabricModListPlatform implements ModListPlatform {
 
     @Override
     public boolean isVersionCheckEnabled() {
-        return true;
+        return FabricConfigManager.get().enableUpdateChecks();
+    }
+
+    @Override
+    public boolean shouldShowLibraries() {
+        return FabricConfigManager.get().showLibraries();
     }
 
     private void ensureEntrypointsLoaded() {
@@ -135,6 +143,9 @@ public class FabricModListPlatform implements ModListPlatform {
     }
 
     private void startUpdateChecksIfNeeded() {
+        if (!FabricConfigManager.get().enableUpdateChecks()) {
+            return;
+        }
         if (updateCheckers.isEmpty() || !updateChecksStarted.compareAndSet(false, true)) {
             return;
         }

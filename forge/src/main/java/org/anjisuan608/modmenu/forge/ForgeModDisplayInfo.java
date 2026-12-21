@@ -127,7 +127,6 @@ public class ForgeModDisplayInfo implements ModDisplayInfo {
         return null;
     }
 
-    @Override
     public @Nullable ImageResource logoFallback() {
         if (id().equals(Identifier.DEFAULT_NAMESPACE)) {
             return null;

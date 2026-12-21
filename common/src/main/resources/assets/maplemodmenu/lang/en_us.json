@@ -37,5 +37,11 @@
   "maplemodmenu.config.maxLogoAspectRatio.tooltip": "Maximum allowed width/height ratio when non-square logos are enabled (1.0 ~ 8.0).",
   "maplemodmenu.config.error.fileSize": "Invalid file size (1024 ~ 10485760).",
   "maplemodmenu.config.error.dimension": "Invalid dimension (16 ~ 4096).",
-  "maplemodmenu.config.error.aspectRatio": "Invalid aspect ratio (1.0 ~ 8.0)."
+  "maplemodmenu.config.error.aspectRatio": "Invalid aspect ratio (1.0 ~ 8.0).",
+  "maplemodmenu.config.fabric.enableUpdateChecks": "Enable Update Checks",
+  "maplemodmenu.config.fabric.enableUpdateChecks.tooltip": "Run Mod Menu UpdateChecker entrypoints in the background and show update indicators.",
+  "maplemodmenu.config.fabric.showLibraries": "Show Library Mods",
+  "maplemodmenu.config.fabric.showLibraries.tooltip": "Display library / prerequisite mods in the mod list.",
+  "maplemodmenu.badge.client": "Client",
+  "maplemodmenu.badge.library": "Library"
 }

@@ -6,9 +6,11 @@ import com.google.common.collect.ImmutableList;
 import org.anjisuan608.modmenu.MapleModMenu;
 import org.anjisuan608.modmenu.api.BlankModDisplayInfo;
 import org.anjisuan608.modmenu.api.ImageResource;
+import org.anjisuan608.modmenu.api.ModBadge;
 import org.anjisuan608.modmenu.api.ModDisplayInfo;
 import org.anjisuan608.modmenu.api.ModListPlatform;
 import org.anjisuan608.modmenu.client.gui.widget.BackgroundWithPipingWidget;
+import org.anjisuan608.modmenu.client.gui.widget.BadgeRowWidget;
 import org.anjisuan608.modmenu.client.gui.widget.ResizableTextureImageWidget;
 import org.anjisuan608.modmenu.client.gui.widget.SolidColorWidget;
 import org.anjisuan608.modmenu.compat.CycleButtonCompat;
@@ -17,8 +19,6 @@ import org.anjisuan608.modmenu.compat.TextureCompat;
 import org.anjisuan608.modmenu.compat.VersionCheckInfo;
 import org.anjisuan608.modmenu.compat.WidgetCompat;
 import com.mojang.blaze3d.platform.NativeImage;
-import java.io.ByteArrayInputStream;
-import java.io.ByteArrayOutputStream;
 import java.io.Closeable;
 import java.io.IOException;
 import java.io.InputStream;
@@ -26,12 +26,15 @@ import java.net.URI;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Objects;
+import java.util.Set;
 import java.util.function.Consumer;
 import java.util.function.UnaryOperator;
-import org.anjisuan608.modmenu.config.MapleModMenuConfig;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractStringWidget;
@@ -53,6 +56,7 @@ import net.minecraft.client.gui.layouts.LinearLayout.Orientation;
 import net.minecraft.client.gui.layouts.SpacerElement;
 import net.minecraft.client.gui.screens.ConfirmLinkScreen;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.renderer.texture.MissingTextureAtlasSprite;
 import net.minecraft.client.renderer.texture.TextureManager;
 import net.minecraft.locale.Language;
@@ -88,7 +92,10 @@ public class ModListScreen extends Screen {
     private final ModListPlatform platform;
 
     private final List<ModsList.Entry> allEntries;
+    private final Map<String, List<ModsList.Entry>> childrenByParent = new HashMap<>();
+    private final Set<String> expandedParents = new HashSet<>();
     private SortType currentSort = SortType.A_TO_Z;
+    private boolean updatingList = false;
 
     @Nullable
     private HeaderAndFooterLayout layout;
@@ -224,6 +231,35 @@ public class ModListScreen extends Screen {
             TextureCompat.release(textureManager, entry.iconData);
         }
         this.allEntries.clear();
+        this.childrenByParent.clear();
+    }
+
+    private void rebuildParentChildIndex() {
+        this.childrenByParent.clear();
+        Set<String> existingIds = new HashSet<>();
+        for (ModsList.Entry entry : this.allEntries) {
+            existingIds.add(entry.displayInfo.id());
+        }
+        for (ModsList.Entry entry : this.allEntries) {
+            String parentId = entry.displayInfo.parentId();
+            if (parentId != null && !parentId.isEmpty() && !parentId.equals(entry.displayInfo.id()) && existingIds.contains(parentId)) {
+                this.childrenByParent.computeIfAbsent(parentId, _ -> new ArrayList<>()).add(entry);
+                entry.isChild = true;
+            } else {
+                entry.isChild = false;
+            }
+        }
+        for (ModsList.Entry entry : this.allEntries) {
+            List<ModsList.Entry> kids = this.childrenByParent.get(entry.displayInfo.id());
+            entry.childCount = kids != null ? kids.size() : 0;
+        }
+    }
+
+    private void toggleParentExpanded(String parentId) {
+        if (!this.expandedParents.add(parentId)) {
+            this.expandedParents.remove(parentId);
+        }
+        this.updateModsList();
     }
 
     private void updateModsList() {
@@ -231,22 +267,79 @@ public class ModListScreen extends Screen {
             return;
         }
 
-        final ArrayList<ModsList.Entry> entries = new ArrayList<>(this.allEntries);
-        this.currentSort.sort(entries);
+        if (this.childrenByParent.isEmpty() && !this.allEntries.isEmpty()) {
+            this.rebuildParentChildIndex();
+        }
+
+        final boolean showLibraries = this.platform.shouldShowLibraries();
         final String filter = this.search == null ? "" : this.search.getValue().toLowerCase(Locale.ROOT).trim();
+        final ArrayList<ModsList.Entry> visible = new ArrayList<>();
+
         if (!filter.isEmpty()) {
-            entries.removeIf(entry -> {
+            // Search across all visible mods (including children of collapsed parents)
+            ArrayList<ModsList.Entry> matches = new ArrayList<>(this.allEntries);
+            this.currentSort.sort(matches);
+            for (ModsList.Entry entry : matches) {
+                if (!showLibraries && entry.displayInfo.isLibrary()) {
+                    continue;
+                }
                 String name = entry.displayInfo.displayName().getString().toLowerCase(Locale.ROOT);
                 String id = entry.displayInfo.id().toLowerCase(Locale.ROOT);
-                return !name.contains(filter) && !id.contains(filter);
-            });
+                if (name.contains(filter) || id.contains(filter)) {
+                    entry.renderAsChild = false;
+                    entry.isLastChild = false;
+                    visible.add(entry);
+                }
+            }
+        } else {
+            // Hierarchical display with parent/child folding
+            ArrayList<ModsList.Entry> roots = new ArrayList<>();
+            for (ModsList.Entry entry : this.allEntries) {
+                if (!entry.isChild) {
+                    if (!showLibraries && entry.displayInfo.isLibrary()) {
+                        continue;
+                    }
+                    roots.add(entry);
+                }
+            }
+            this.currentSort.sort(roots);
+
+            for (ModsList.Entry root : roots) {
+                root.renderAsChild = false;
+                root.isLastChild = false;
+                visible.add(root);
+
+                List<ModsList.Entry> kids = this.childrenByParent.get(root.displayInfo.id());
+                if (kids != null && !kids.isEmpty() && this.expandedParents.contains(root.displayInfo.id())) {
+                    ArrayList<ModsList.Entry> visibleKids = new ArrayList<>();
+                    for (ModsList.Entry kid : kids) {
+                        if (!showLibraries && kid.displayInfo.isLibrary()) {
+                            continue;
+                        }
+                        visibleKids.add(kid);
+                    }
+                    this.currentSort.sort(visibleKids);
+                    for (int i = 0; i < visibleKids.size(); i++) {
+                        ModsList.Entry kid = visibleKids.get(i);
+                        kid.renderAsChild = true;
+                        kid.isLastChild = (i == visibleKids.size() - 1);
+                        visible.add(kid);
+                    }
+                }
+            }
         }
+
         final ModsList.Entry selected = this.displayList.getSelected();
-        this.displayList.replaceEntries(entries);
-        if (entries.contains(selected)) {
-            this.displayList.setSelected(selected);
-        } else if (entries.size() == 1) {
-            this.displayList.setSelected(entries.getFirst());
+        this.updatingList = true;
+        try {
+            this.displayList.replaceEntries(visible);
+            if (visible.contains(selected)) {
+                this.displayList.setSelected(selected);
+            } else if (visible.size() == 1) {
+                this.displayList.setSelected(visible.getFirst());
+            }
+        } finally {
+            this.updatingList = false;
         }
     }
 
@@ -269,75 +362,35 @@ public class ModListScreen extends Screen {
         return TextureCompat.register(this.minecraft.getTextureManager(), sprite, image, blurred);
     }
 
-    private TextureCompat.@Nullable LoadedImage loadCompliantLogoAsIcon(String modId, ImageResource logoResource, boolean blurred) {
-        final MapleModMenuConfig config = MapleModMenuConfig.get();
-        final int maxBytes = config.maxLogoFileSizeBytes();
-        final int maxDim = config.maxLogoDimension();
-        final boolean requireSquare = config.requireSquareLogo();
-        final double maxRatio = config.maxLogoAspectRatio();
-
-        final IoSupplier<InputStream> resource = logoResource.get(this.minecraft.getResourceManager());
-        if (resource == null) {
-            return null;
-        }
-
-        final byte[] bytes;
-        try (InputStream stream = resource.get()) {
-            bytes = readLimitedBytes(stream, maxBytes);
-        } catch (IOException e) {
-            MapleModMenu.LOGGER.debug("Failed to read logo fallback {} for mod ID {}", logoResource, modId, e);
-            return null;
-        }
-        if (bytes == null || bytes.length == 0) {
-            MapleModMenu.LOGGER.debug("Skipping logo fallback {} for mod ID {}: exceeds max file size ({} bytes)", logoResource, modId, maxBytes);
-            return null;
-        }
-
-        final NativeImage image;
-        try (InputStream stream = new ByteArrayInputStream(bytes)) {
-            image = NativeImage.read(stream);
-        } catch (IOException e) {
-            MapleModMenu.LOGGER.debug("Failed to decode logo fallback {} for mod ID {}", logoResource, modId, e);
-            return null;
-        }
-
-        int w = image.getWidth();
-        int h = image.getHeight();
-        boolean compliant = w > 0 && h > 0 && w <= maxDim && h <= maxDim;
-        if (compliant && requireSquare) {
-            compliant = w == h;
-        } else if (compliant) {
-            double ratio = Math.max((double) w / h, (double) h / w);
-            compliant = ratio <= maxRatio;
-        }
-
-        if (!compliant) {
-            image.close();
-            MapleModMenu.LOGGER.debug("Skipping logo fallback {} ({}x{}) for mod ID {}: dimensions or aspect ratio not compliant", logoResource, w, h, modId);
-            return null;
-        }
-
-        final Identifier sprite = Identifier.fromNamespaceAndPath(MapleModMenu.MOD_ID, "mod/icon/" + sanitizeId(modId));
-        return TextureCompat.register(this.minecraft.getTextureManager(), sprite, image, blurred);
-    }
-
-    private static byte @Nullable [] readLimitedBytes(InputStream stream, int maxBytes) throws IOException {
-        ByteArrayOutputStream out = new ByteArrayOutputStream(Math.min(maxBytes, 8192));
-        byte[] buffer = new byte[4096];
-        int total = 0;
-        int read;
-        while ((read = stream.read(buffer)) != -1) {
-            total += read;
-            if (total > maxBytes) {
-                return null;
-            }
-            out.write(buffer, 0, read);
-        }
-        return out.toByteArray();
-    }
-
-    private static String sanitizeId(String raw) {
+    public static String sanitizeId(String raw) {
         return raw.toLowerCase(Locale.ROOT).replaceAll("[^a-z0-9_.-]", "_");
+    }
+
+    /**
+     * Draws a crisp pixel-art triangle centered inside a square icon box so it matches the 24x24 icon size
+     * instead of relying on tiny Unicode font glyphs.
+     */
+    private static void drawToggleTriangle(GuiGraphicsExtractor graphics, int boxX, int boxY, int boxSize, boolean expanded, int color) {
+        // 7-step triangle: ~13px base x 7px tall, centered cleanly inside the 24x24 icon
+        int halfSpan = 6;
+        int depth = 7;
+        if (expanded) {
+            // Downward-pointing triangle (▾)
+            int startY = boxY + (boxSize - depth) / 2;
+            int centerX = boxX + boxSize / 2;
+            for (int row = 0; row < depth; row++) {
+                int span = halfSpan - row;
+                RenderCompat.fill(graphics, centerX - span, startY + row, centerX + span + 1, startY + row + 1, color);
+            }
+        } else {
+            // Right-pointing triangle (▸)
+            int startX = boxX + (boxSize - depth) / 2;
+            int centerY = boxY + boxSize / 2;
+            for (int col = 0; col < depth; col++) {
+                int span = halfSpan - col;
+                RenderCompat.fill(graphics, startX + col, centerY - span, startX + col + 1, centerY + span + 1, color);
+            }
+        }
     }
 
     private net.minecraft.network.chat.FormattedText ellipsize(Component text, int maxWidth) {
@@ -399,9 +452,15 @@ public class ModListScreen extends Screen {
 
         class Entry extends ObjectSelectionList.Entry<ModsList.Entry> {
             private static final Identifier UPDATE_INDICATOR_ICON = Identifier.fromNamespaceAndPath(MapleModMenu.MOD_ID, "update_indicator");
+            private static final int CHILD_INDENT = 10;
+            private static final int TREE_LINE_COLOR = 0xFF6E6E6E;
             final @Nullable VersionCheckInfo checkResult;
             final ModDisplayInfo displayInfo;
             final TextureCompat.@Nullable LoadedImage iconData;
+            boolean isChild = false;
+            boolean renderAsChild = false;
+            boolean isLastChild = false;
+            int childCount = 0;
 
             Entry(@Nullable VersionCheckInfo checkResult, ModDisplayInfo displayInfo) {
                 this.checkResult = checkResult;
@@ -409,10 +468,12 @@ public class ModListScreen extends Screen {
                 ImageResource icon = displayInfo.icon();
                 if (icon != null) {
                     this.iconData = ModListScreen.this.loadImage("icon", displayInfo.id(), icon, displayInfo.iconBlur());
-                } else if (MapleModMenuConfig.get().useLogoAsIconFallback() && displayInfo.logoFallback() != null) {
-                    this.iconData = ModListScreen.this.loadCompliantLogoAsIcon(displayInfo.id(), displayInfo.logoFallback(), displayInfo.iconBlur());
                 } else {
-                    this.iconData = null;
+                    this.iconData = ModListScreen.this.platform.loadFallbackIcon(
+                            ModListScreen.this.minecraft.getTextureManager(),
+                            ModListScreen.this.minecraft.getResourceManager(),
+                            displayInfo
+                    );
                 }
             }
 
@@ -427,31 +488,108 @@ public class ModListScreen extends Screen {
             // MC 26.4+
             @Override
             public void extractContent(GuiGraphicsExtractor graphics, boolean hovered) {
-                renderEntry(graphics);
+                renderEntry(graphics, hovered);
             }
 
             // MC 26.1 ~ 26.3
             public void extractContent(GuiGraphicsExtractor graphics, int mouseX, int mouseY, boolean hovered, float partialTick) {
-                renderEntry(graphics);
+                renderEntry(graphics, hovered);
             }
 
-            private void renderEntry(GuiGraphicsExtractor graphics) {
+            // MC 26.2+ / 26.4+
+            @Override
+            public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
+                if (event.isLeftMouse() && handleIconToggleClick(event.x(), event.y())) {
+                    return true;
+                }
+                return super.mouseClicked(event, doubleClick);
+            }
+
+            // MC 26.1
+            public boolean mouseClicked(double mouseX, double mouseY, int button) {
+                if (button == 0 && handleIconToggleClick(mouseX, mouseY)) {
+                    return true;
+                }
+                return false;
+            }
+
+            private boolean handleIconToggleClick(double mouseX, double mouseY) {
+                if (this.childCount <= 0) {
+                    return false;
+                }
+                String filter = ModListScreen.this.search == null ? "" : ModListScreen.this.search.getValue().trim();
+                if (!filter.isEmpty()) {
+                    return false;
+                }
+                int iconLeft = this.getContentX() + (this.renderAsChild ? CHILD_INDENT : 0);
+                int iconTop = this.getContentY();
+                if (mouseX >= iconLeft && mouseX <= iconLeft + ICON_SIZE
+                        && mouseY >= iconTop && mouseY <= iconTop + ICON_SIZE) {
+                    ModListScreen.this.toggleParentExpanded(this.displayInfo.id());
+                    return true;
+                }
+                return false;
+            }
+
+            private void renderEntry(GuiGraphicsExtractor graphics, boolean hovered) {
                 int left = this.getContentX();
                 int top = this.getContentY();
+                int rowTop = top - 2;
+                int rowBottom = top + ICON_SIZE + 2;
+                int midY = this.getContentYMiddle();
+
+                if (this.renderAsChild) {
+                    int lineX = left + 3;
+                    // Vertical trunk line (full height for middle siblings, half height for last child)
+                    int lineBottom = this.isLastChild ? midY : rowBottom;
+                    RenderCompat.fill(graphics, lineX, rowTop, lineX + 1, lineBottom, TREE_LINE_COLOR);
+                    // Horizontal branch line connecting to the child entry
+                    RenderCompat.fill(graphics, lineX + 1, midY, lineX + CHILD_INDENT - 1, midY + 1, TREE_LINE_COLOR);
+                    left += CHILD_INDENT;
+                }
+
                 int textLeft = left + 2;
+                boolean canToggle = this.childCount > 0
+                        && (ModListScreen.this.search == null || ModListScreen.this.search.getValue().trim().isEmpty());
 
                 if (iconData != null) {
                     RenderCompat.blit(graphics, iconData.sprite(), left, top, 0.0F, 0.0F, ICON_SIZE, ICON_SIZE, ICON_SIZE, ICON_SIZE);
+                } else if (canToggle && hovered) {
+                    // Subtle backing square if parent mod has no icon
+                    RenderCompat.fill(graphics, left, top, left + ICON_SIZE, top + ICON_SIZE, 0x66000000);
+                }
+
+                if (canToggle && hovered) {
+                    // Hover overlay expand/collapse button directly over the 24x24 icon
+                    boolean expanded = ModListScreen.this.expandedParents.contains(this.displayInfo.id());
+                    RenderCompat.fill(graphics, left, top, left + ICON_SIZE, top + ICON_SIZE, 0xAA000000);
+                    RenderCompat.fill(graphics, left, top, left + ICON_SIZE, top + 1, 0xCCFFFFFF);
+                    RenderCompat.fill(graphics, left, top + ICON_SIZE - 1, left + ICON_SIZE, top + ICON_SIZE, 0xCCFFFFFF);
+                    RenderCompat.fill(graphics, left, top + 1, left + 1, top + ICON_SIZE - 1, 0xCCFFFFFF);
+                    RenderCompat.fill(graphics, left + ICON_SIZE - 1, top + 1, left + ICON_SIZE, top + ICON_SIZE - 1, 0xCCFFFFFF);
+                    drawToggleTriangle(graphics, left, top, ICON_SIZE, expanded, 0xFFFFFFFF);
+                } else if (this.childCount > 0 && iconData != null) {
+                    // Compact child-count badge when not hovering
+                    String countText = Integer.toString(this.childCount);
+                    int tw = ModListScreen.this.font.width(countText);
+                    int bx = left + ICON_SIZE - tw - 2;
+                    int by = top + ICON_SIZE - 9;
+                    RenderCompat.fill(graphics, bx - 1, by - 1, bx + tw + 1, by + 9, 0xFF107454);
+                    RenderCompat.fill(graphics, bx, by, bx + tw, by + 8, 0xDD093829);
+                    graphics.text(ModListScreen.this.font, countText, bx, by, 0xFFE8E8E8);
+                }
+
+                if (iconData != null || canToggle) {
                     textLeft += ICON_SIZE + 4;
                 }
-                int maxTextWidth = getRowWidth() - textLeft + left - 4;
+                int maxTextWidth = this.getContentRight() - textLeft - 4;
 
                 if (checkResult != null && checkResult.shouldDrawIndicator() && ModListScreen.this.platform.isVersionCheckEnabled()) {
                     RenderCompat.blitSprite(
                             graphics,
                             UPDATE_INDICATOR_ICON,
                             this.getContentRight() - 10,
-                            this.getContentYMiddle() - 4,
+                            midY - 4,
                             8,
                             8
                     );
@@ -488,6 +626,7 @@ public class ModListScreen extends Screen {
         private final ResizableTextureImageWidget bannerWidget;
         private final MultiLineTextWidget displayNameWidget;
         private final MultiLineTextWidget idAndVersionWidget;
+        private final BadgeRowWidget badgesWidget;
         private final MultiLineTextWidget newerVersionWidget;
         private final Button newerVersionButton;
         private final MultiLineTextWidget licenseWidget;
@@ -529,6 +668,10 @@ public class ModListScreen extends Screen {
             this.displayNameWidget = buildTextWidget(contentLayout).setCentered(true);
             this.displayNameWidget.setComponentClickHandler(null);
             this.idAndVersionWidget = buildTextWidget(contentLayout).setCentered(true);
+            this.badgesWidget = contentLayout.addChild(
+                    new BadgeRowWidget(font, width),
+                    contentLayout.newCellSettings().paddingTop(2).alignHorizontallyCenter()
+            );
 
             this.newerVersionWidget = contentLayout.addChild(FocusableTextWidget.builder(Component.empty(), font, 2)
                     .alwaysShowBorder(false)
@@ -673,6 +816,8 @@ public class ModListScreen extends Screen {
 
             hideTextWidget(this.displayNameWidget);
             hideTextWidget(this.idAndVersionWidget);
+            this.badgesWidget.setBadges(List.of());
+            WidgetCompat.setVisible(this.badgesWidget, false);
             hideTextWidget(this.newerVersionWidget);
             WidgetCompat.setVisible(this.newerVersionButton, false);
             this.newerVersionButton.active = false;
@@ -734,6 +879,12 @@ public class ModListScreen extends Screen {
                             .withClickEvent(new ClickEvent.CopyToClipboard(displayInfo.version()))))
                     .withStyle(ChatFormatting.GRAY));
             WidgetCompat.setVisible(this.idAndVersionWidget, true);
+
+            List<ModBadge> badges = displayInfo.badges();
+            if (!badges.isEmpty()) {
+                this.badgesWidget.setBadges(badges);
+                WidgetCompat.setVisible(this.badgesWidget, true);
+            }
 
             VersionCheckInfo checkResult = this.selected.checkResult;
             if (checkResult != null) {

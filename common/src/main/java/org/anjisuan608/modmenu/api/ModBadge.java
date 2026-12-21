@@ -1,0 +1,20 @@
+package org.anjisuan608.modmenu.api;
+
+import net.minecraft.network.chat.Component;
+
+/**
+ * Compact pill badge displayed below the mod ID/version in the info panel.
+ */
+public record ModBadge(Component text, int outlineColor, int fillColor) {
+    public static final ModBadge CLIENT = new ModBadge(
+            Component.translatable("maplemodmenu.badge.client"),
+            0xFF2B4B7C,
+            0xFF10203A
+    );
+
+    public static final ModBadge LIBRARY = new ModBadge(
+            Component.translatable("maplemodmenu.badge.library"),
+            0xFF107454,
+            0xFF093829
+    );
+}
