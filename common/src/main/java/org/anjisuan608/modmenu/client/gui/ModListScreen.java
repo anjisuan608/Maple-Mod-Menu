@@ -256,13 +256,38 @@ public class ModListScreen extends Screen {
     }
 
     private void toggleParentExpanded(String parentId) {
+        if (this.displayList == null) {
+            return;
+        }
+        int itemHeight = ICON_SIZE + 4;
+        double previousScroll = this.displayList.scrollAmount();
+        int oldIndex = findVisibleIndex(parentId);
+        double anchorOffset = oldIndex >= 0 ? (oldIndex * itemHeight - previousScroll) : Double.NaN;
+
         if (!this.expandedParents.add(parentId)) {
             this.expandedParents.remove(parentId);
         }
-        this.updateModsList();
+        this.updateModsList(parentId, anchorOffset);
+    }
+
+    private int findVisibleIndex(String modId) {
+        if (this.displayList == null) {
+            return -1;
+        }
+        List<ModsList.Entry> children = this.displayList.children();
+        for (int i = 0; i < children.size(); i++) {
+            if (children.get(i).displayInfo.id().equals(modId)) {
+                return i;
+            }
+        }
+        return -1;
     }
 
     private void updateModsList() {
+        this.updateModsList(null, Double.NaN);
+    }
+
+    private void updateModsList(@Nullable String anchorModId, double anchorOffset) {
         if (this.displayList == null) {
             return;
         }
@@ -270,6 +295,9 @@ public class ModListScreen extends Screen {
         if (this.childrenByParent.isEmpty() && !this.allEntries.isEmpty()) {
             this.rebuildParentChildIndex();
         }
+
+        final double previousScroll = this.displayList.scrollAmount();
+        final ModsList.Entry previousSelected = this.displayList.getSelected();
 
         final boolean showLibraries = this.platform.shouldShowLibraries();
         final String filter = this.search == null ? "" : this.search.getValue().toLowerCase(Locale.ROOT).trim();
@@ -329,18 +357,42 @@ public class ModListScreen extends Screen {
             }
         }
 
-        final ModsList.Entry selected = this.displayList.getSelected();
+        ModsList.Entry nextSelected = null;
+        if (previousSelected != null && visible.contains(previousSelected)) {
+            nextSelected = previousSelected;
+        } else if (previousSelected != null && previousSelected.displayInfo.parentId() != null) {
+            String parentId = previousSelected.displayInfo.parentId();
+            for (ModsList.Entry candidate : visible) {
+                if (candidate.displayInfo.id().equals(parentId)) {
+                    nextSelected = candidate;
+                    break;
+                }
+            }
+        } else if (visible.size() == 1) {
+            nextSelected = visible.getFirst();
+        }
+
         this.updatingList = true;
         try {
             this.displayList.replaceEntries(visible);
-            if (visible.contains(selected)) {
-                this.displayList.setSelected(selected);
-            } else if (visible.size() == 1) {
-                this.displayList.setSelected(visible.getFirst());
-            }
+            this.displayList.setSelected(nextSelected);
         } finally {
             this.updatingList = false;
         }
+
+        if (this.displayPanel != null && nextSelected != previousSelected) {
+            this.displayPanel.updateSelected(nextSelected);
+        }
+
+        // Preserve scroll position (or anchor the toggled parent row to the same vertical screen position)
+        double targetScroll = previousScroll;
+        if (anchorModId != null && !Double.isNaN(anchorOffset)) {
+            int newIndex = findVisibleIndex(anchorModId);
+            if (newIndex >= 0) {
+                targetScroll = newIndex * (ICON_SIZE + 4) - anchorOffset;
+            }
+        }
+        this.displayList.setScrollAmount(targetScroll);
     }
 
     private TextureCompat.@Nullable LoadedImage loadImage(String type, String modId, ImageResource imageResource, boolean blurred) {
@@ -444,6 +496,9 @@ public class ModListScreen extends Screen {
         @Override
         public void setSelected(ModsList.@Nullable Entry selectedEntry) {
             super.setSelected(selectedEntry);
+            if (ModListScreen.this.updatingList) {
+                return;
+            }
             if (ModListScreen.this.displayPanel != null) {
                 ModListScreen.this.displayPanel.updateSelected(selectedEntry);
             }
