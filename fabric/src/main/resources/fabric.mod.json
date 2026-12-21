@@ -4,6 +4,7 @@
   "version": "${mod_version}",
   "name": "${mod_name}",
   "description": "${mod_description}",
+  "icon": "assets/maplemodmenu/maplemodmenu_icon.png",
   "authors": [
     "${mod_author}"
   ],

@@ -1,69 +1,69 @@
-# 楓糖模組選單（Maple Mod Menu）
+<div align="center">
+  <img src="../icon/icon-256x256.png" alt="Maple Mod Menu" width="128" height="128" />
+  <h1>楓糖模組選單（Maple Mod Menu）</h1>
+  <p><a href="README.md">English</a> | <a href="README_zh.md">简体中文</a> | <strong>繁體中文</strong></p>
+  <p>一個面向 <strong>Fabric</strong> 與 <strong>Forge</strong> 平台的純用戶端模組目錄模組，移植 <a href="https://github.com/neoforged/NeoForge/pull/3073">NeoForge PR #3073</a> 的模組清單介面，並在 Fabric 端相容 Mod Menu 介面。</p>
+</div>
 
-語言：[English](README.md) | [简体中文](README_zh.md) | **繁體中文**
+## 建置
 
-**楓糖模組選單（`maplemodmenu`）** 將 [NeoForge PR #3073](https://github.com/neoforged/NeoForge/pull/3073) 中重構的模組目錄介面移植至 **Forge** 與 **Fabric** 平台，並在 Fabric 端相容 Mod Menu 的設定介面、主頁/問題回報中繼資料以及更新檢查器介面。
+### 先決條件
 
-## 支援平台
+- **JDK 25**（專案透過 Gradle Java Toolchain 指定 Java 25；CI 環境使用 BellSoft Liberica JDK 25）
+- **Gradle**：使用儲存庫內建的 Gradle Wrapper（Linux/macOS 使用 `./gradlew`，Windows 使用 `.\gradlew.bat`；對應 Gradle 9.9.4，已啟用 SHA-256 校驗）
+- **網路環境**：首次建置需聯網下載 Gradle、Minecraft 及各載入器相依套件
 
-- **Fabric**
-- **Forge**
+### 建置命令
 
-> 兩個平台共用 `common` 介面與相容層程式碼，分別建置為獨立的 JAR 檔案。
+#### 建置所有平台
 
-## 建置方式
-
-### 環境需求
-
-- **JDK 25**（需正確設定 `JAVA_HOME` 或加入系統 `PATH`）
-- **Gradle Wrapper**（儲存庫已內建並設定 SHA-256 校驗，無需預先安裝全域 Gradle）
-
-### 同時建置雙端
-
-**Linux / macOS：**
 ```bash
-chmod +x gradlew
+# Linux / macOS
 ./gradlew :fabric:build :forge:build
-```
 
-**Windows（PowerShell）：**
-```powershell
+# Windows
 .\gradlew.bat :fabric:build :forge:build
 ```
 
-### 單獨建置單一平台
+#### 建置指定平台
 
 ```bash
-# 僅建置 Fabric 版
 ./gradlew :fabric:build
-
-# 僅建置 Forge 版
 ./gradlew :forge:build
 ```
 
-### 自訂建置版本號（可選）
-
-`gradle.properties` 中的預設本地建置版本為 `26-SNAPSHOT`，亦可透過參數臨時覆寫：
+#### 自訂建置版本號（可選）
 
 ```bash
 ./gradlew :fabric:build :forge:build -Pmod_version=26-custom
 ```
 
-### 建置產物位置
+### 產物位置
 
-建置完成後，產生的 JAR 位於：
+建置完成後，各平台模組主 JAR 檔案（不包含 `*-sources.jar`）位於：
 
-- **Fabric 版**：`fabric/build/libs/maplemodmenu-fabric-<version>.jar`
-- **Forge 版**：`forge/build/libs/maplemodmenu-forge-<version>.jar`
+- **Fabric**：`fabric/build/libs/maplemodmenu-fabric-<version>.jar`
+- **Forge**：`forge/build/libs/maplemodmenu-forge-<version>.jar`
 
-（同目錄下會同步產生對應的 `-sources.jar`。）
+`gradle.properties` 中預設本地 `<version>` 為 `26-SNAPSHOT`。
 
 ## 目錄結構
 
-- `common/` — 共用模組目錄介面、內建設定介面、本地化資源（`en_us`、`zh_cn`、`zh_tw`、`zh_hk`）與執行時期相容層
-- `fabric/` — Fabric 入口、JSON 設定（`config/maplemodmenu.json`）及 Mod Menu API 相容實作
-- `forge/` — Forge 入口、TOML 設定（`config/maplemodmenu-client.toml`）、原生設定介面註冊及 Forge 回退圖示
+- `common/` — 共用模組目錄介面、本地化資源（`en_us`、`zh_cn`、`zh_tw`、`zh_hk`）與執行時期相容層
+- `fabric/` — Fabric 入口、JSON 設定（`config/maplemodmenu.json`）、徽標/子模組摺疊及 Mod Menu API 相容實作
+- `forge/` — Forge 入口、TOML 設定（`config/maplemodmenu-client.toml`）、原生設定介面及 Forge 回退圖示
+- `icon/` — 模組圖示與橫幅資源（見 [../icon/README.md](../icon/README.md)）
 
-## 授權與合規說明
+## 致謝與聲明
 
-本專案遵循 **LGPL-2.1-only** 授權條款（見 [../LICENSE](../LICENSE)）。關於引用的第三方專案（NeoForge、Mod Menu `MIT` 授權及 Forge 圖示說明），請參閱 [../THIRD_PARTY_NOTICES.md](../THIRD_PARTY_NOTICES.md)。
+本專案基於並參考了以下第三方專案（詳見 [../THIRD_PARTY_NOTICES.md](../THIRD_PARTY_NOTICES.md)）：
+
+- **[NeoForge](https://github.com/neoforged/NeoForge)**（`LGPL-2.1-only`）— 移植了 PR #3073 中的模組目錄版面、`ModDisplayInfo`、`ImageResource`、`ChangelogScreen`、自訂元件、更新標記與 `neoforge.screen.mods.*` 本地化鍵值。
+- **[Mod Menu](https://github.com/TerraformersMC/ModMenu)**（`MIT`）— 在 Fabric 端實作其公開 API 契約（`com.terraformersmc.modmenu.api.*`）、中繼資料相容、徽標識別與子模組摺疊約定（詳見 [../LICENSE_MODMENU](../LICENSE_MODMENU)）。
+- **[Minecraft Forge](https://github.com/MinecraftForge/MinecraftForge)** — Forge 版內建的鐵砧圖示僅用於在 Forge 本體未提供 `iconFile` 時標識 `forge` 條目。
+
+## 授權條款
+
+- **原始碼**：依據 **GNU 寬通用公共授權條款第 2.1 版（`LGPL-2.1-only`）** 授權，完整條款請參閱 [../LICENSE](../LICENSE)。
+- **圖片與圖示（`icon/`）**：依據 **[創用 CC 姓名標示-非商業性-相同方式分享 4.0 國際授權條款（CC BY-NC-SA 4.0）](https://creativecommons.org/licenses/by-nc-sa/4.0/)** 授權（見 [../icon/README.md](../icon/README.md)）。
+- **文件（`docs/`）**：依據 **[創用 CC 姓名標示-相同方式分享 4.0 國際授權條款（CC BY-SA 4.0）](https://creativecommons.org/licenses/by-sa/4.0/)** 授權。

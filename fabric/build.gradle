@@ -53,6 +53,11 @@ processResources {
     filesMatching('fabric.mod.json') {
         expand props
     }
+
+    from(rootProject.file('icon/icon-256x256.png')) {
+        rename { 'maplemodmenu_icon.png' }
+        into 'assets/maplemodmenu'
+    }
 }
 
 tasks.withType(JavaCompile).configureEach {

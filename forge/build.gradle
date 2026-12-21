@@ -57,6 +57,10 @@ processResources {
     filesMatching(['META-INF/mods.toml', 'pack.mcmeta']) {
         expand props
     }
+
+    from(rootProject.file('icon/icon-256x256.png')) {
+        rename { 'maplemodmenu_icon.png' }
+    }
 }
 
 tasks.withType(JavaCompile).configureEach {
