@@ -1,4 +1,4 @@
-name: CI
+name: Build
 
 on:
   push:
@@ -78,15 +78,25 @@ jobs:
           mkdir -p dist
           cp fabric/build/libs/maplemodmenu-fabric-${{ steps.version.outputs.version }}.jar dist/
           cp forge/build/libs/maplemodmenu-forge-${{ steps.version.outputs.version }}.jar dist/
-          cp fabric/build/libs/maplemodmenu-fabric-${{ steps.version.outputs.version }}-sources.jar dist/
-          cp forge/build/libs/maplemodmenu-forge-${{ steps.version.outputs.version }}-sources.jar dist/
           ls -lh dist/
 
-      - name: Upload build artifacts
+      - name: Upload combined build artifacts
         uses: actions/upload-artifact@v4
         with:
           name: maplemodmenu-${{ steps.version.outputs.version }}
           path: dist/*.jar
+
+      - name: Upload Fabric artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: maplemodmenu-fabric-${{ steps.version.outputs.version }}
+          path: dist/maplemodmenu-fabric-${{ steps.version.outputs.version }}.jar
+
+      - name: Upload Forge artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: maplemodmenu-forge-${{ steps.version.outputs.version }}
+          path: dist/maplemodmenu-forge-${{ steps.version.outputs.version }}.jar
 
       - name: Create GitHub Release
         if: steps.version.outputs.is_release == 'true'
@@ -99,5 +109,3 @@ jobs:
           files: |
             dist/maplemodmenu-fabric-${{ steps.version.outputs.version }}.jar
             dist/maplemodmenu-forge-${{ steps.version.outputs.version }}.jar
-            dist/maplemodmenu-fabric-${{ steps.version.outputs.version }}-sources.jar
-            dist/maplemodmenu-forge-${{ steps.version.outputs.version }}-sources.jar
