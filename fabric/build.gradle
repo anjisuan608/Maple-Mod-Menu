@@ -55,7 +55,7 @@ processResources {
     }
 
     from(rootProject.file('icon/icon-256x256.png')) {
-        rename { 'maplemodmenu_icon.png' }
+        rename { 'icon.png' }
         into 'assets/maplemodmenu'
     }
 }
