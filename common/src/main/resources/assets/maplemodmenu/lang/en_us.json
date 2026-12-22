@@ -44,6 +44,8 @@
   "maplemodmenu.config.fabric.checkBetaUpdates.tooltip": "Include Beta channel updates when update checking is enabled.",
   "maplemodmenu.config.fabric.checkAlphaUpdates": "Check Alpha Updates",
   "maplemodmenu.config.fabric.checkAlphaUpdates.tooltip": "Include Alpha channel updates when update checking is enabled.",
+  "maplemodmenu.config.fabric.useIconAsBannerFallback": "Use Icon as Banner",
+  "maplemodmenu.config.fabric.useIconAsBannerFallback.tooltip": "Display a mod's icon at the top of the info panel when no separate banner is declared.",
   "maplemodmenu.config.fabric.showLibraries": "Show Library Mods",
   "maplemodmenu.config.fabric.showLibraries.tooltip": "Display library / prerequisite mods in the mod list.",
   "maplemodmenu.config.fabric.countLibraries": "Count Library Mods",

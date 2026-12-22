@@ -26,6 +26,7 @@ public class FabricConfigScreen extends Screen {
 
     private final @Nullable Screen lastScreen;
     private final FabricConfigManager config;
+    private boolean useIconAsBannerFallback;
     private boolean showLibraries;
     private boolean countLibraries;
     private boolean countChildren;
@@ -43,6 +44,7 @@ public class FabricConfigScreen extends Screen {
         super(Component.translatable("maplemodmenu.config.title"));
         this.lastScreen = lastScreen;
         this.config = config;
+        this.useIconAsBannerFallback = config.useIconAsBannerFallback();
         this.showLibraries = config.showLibraries();
         this.countLibraries = config.countLibraries();
         this.countChildren = config.countChildren();
@@ -64,6 +66,10 @@ public class FabricConfigScreen extends Screen {
         GridLayout grid = new GridLayout().columnSpacing(10).rowSpacing(8);
         GridLayout.RowHelper rows = grid.createRowHelper(2);
         grid.defaultCellSetting().alignVerticallyMiddle();
+
+        rows.addChild(label("maplemodmenu.config.fabric.useIconAsBannerFallback"));
+        rows.addChild(toggle("maplemodmenu.config.fabric.useIconAsBannerFallback", this.useIconAsBannerFallback,
+                (_, val) -> this.useIconAsBannerFallback = val));
 
         rows.addChild(label("maplemodmenu.config.fabric.showLibraries"));
         rows.addChild(toggle("maplemodmenu.config.fabric.showLibraries", this.showLibraries,
@@ -139,6 +145,7 @@ public class FabricConfigScreen extends Screen {
                         || this.config.checkBetaUpdates() != this.checkBetaUpdates
                         || this.config.checkAlphaUpdates() != this.checkAlphaUpdates;
 
+        this.config.setUseIconAsBannerFallback(this.useIconAsBannerFallback);
         this.config.setShowLibraries(this.showLibraries);
         this.config.setCountLibraries(this.countLibraries);
         this.config.setCountChildren(this.countChildren);

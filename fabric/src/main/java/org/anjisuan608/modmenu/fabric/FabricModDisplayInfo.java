@@ -140,7 +140,10 @@ public class FabricModDisplayInfo implements ModDisplayInfo {
         Optional<String> bannerPath = getCustomString("maplemodmenu", "bannerFile")
                 .or(() -> getCustomString("maplemodmenu", "banner"))
                 .or(() -> getCustomString("modmenu", "banner"));
-        return bannerPath.map(this::resolveImage).orElse(null);
+        if (bannerPath.isPresent()) {
+            return resolveImage(bannerPath.get());
+        }
+        return FabricConfigManager.get().useIconAsBannerFallback() ? icon() : null;
     }
 
     @Override

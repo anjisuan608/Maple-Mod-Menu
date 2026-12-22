@@ -235,6 +235,11 @@ public class ModListScreen extends Screen {
         }
         this.rebuildParentChildIndex();
         this.updateModsList();
+        if (this.displayPanel != null) {
+            this.displayPanel.update();
+            this.displayPanel.getMainLayout().arrangeElements();
+            this.repositionElements();
+        }
     }
 
     private void clearEntries() {

@@ -44,6 +44,8 @@
   "maplemodmenu.config.fabric.checkBetaUpdates.tooltip": "啟用更新檢查時，同時檢測 Beta 通道更新。",
   "maplemodmenu.config.fabric.checkAlphaUpdates": "檢查 Alpha 更新",
   "maplemodmenu.config.fabric.checkAlphaUpdates.tooltip": "啟用更新檢查時，同時檢測 Alpha 通道更新。",
+  "maplemodmenu.config.fabric.useIconAsBannerFallback": "使用圖示作為橫幅",
+  "maplemodmenu.config.fabric.useIconAsBannerFallback.tooltip": "當模組未單獨聲明橫幅（banner）時，在詳情頁頂部顯示模組圖示。",
   "maplemodmenu.config.fabric.showLibraries": "顯示前置模組",
   "maplemodmenu.config.fabric.showLibraries.tooltip": "在模組清單中顯示前置/函式庫模組。",
   "maplemodmenu.config.fabric.countLibraries": "統計前置模組",

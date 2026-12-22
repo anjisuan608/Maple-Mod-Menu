@@ -26,6 +26,7 @@ public final class FabricConfigManager {
     private Data data = new Data();
 
     public static final class Data {
+        public boolean useIconAsBannerFallback = true;
         public boolean enableUpdateChecks = true;
         public boolean checkBetaUpdates = false;
         public boolean checkAlphaUpdates = false;
@@ -88,6 +89,15 @@ public final class FabricConfigManager {
         } catch (IOException e) {
             MapleModMenu.LOGGER.warn("Failed to save Fabric config {}", path, e);
         }
+    }
+
+    public boolean useIconAsBannerFallback() {
+        return data.useIconAsBannerFallback;
+    }
+
+    public void setUseIconAsBannerFallback(boolean useIconAsBannerFallback) {
+        this.data.useIconAsBannerFallback = useIconAsBannerFallback;
+        save();
     }
 
     public boolean enableUpdateChecks() {
