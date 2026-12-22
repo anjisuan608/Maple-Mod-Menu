@@ -6,6 +6,7 @@ import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.TitleScreen;
 import net.minecraft.client.resources.language.I18n;
 import net.minecraft.resources.Identifier;
+import net.minecraft.util.ARGB;
 import org.anjisuan608.modmenu.MapleModMenu;
 import org.anjisuan608.modmenu.compat.RenderCompat;
 import org.anjisuan608.modmenu.fabric.FabricModListPlatform;
@@ -71,6 +72,10 @@ public abstract class TitleScreenMixin {
             return;
         }
 
+        float alpha = modsButton.getAlpha();
+        if (alpha <= 0.02F) {
+            return;
+        }
         int bx = modsButton.getX();
         int by = modsButton.getY();
         int bw = modsButton.getWidth();
@@ -85,6 +90,6 @@ public abstract class TitleScreenMixin {
             drawX = bx + bw - 11;
             drawY = by + (bh - 8) / 2;
         }
-        RenderCompat.blitSprite(graphics, UPDATE_INDICATOR_ICON, drawX, drawY, 8, 8);
+        RenderCompat.blitSprite(graphics, UPDATE_INDICATOR_ICON, drawX, drawY, 8, 8, ARGB.white(alpha));
     }
 }

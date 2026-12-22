@@ -23,8 +23,10 @@ public final class RenderCompat {
     private static final @Nullable Object DEFAULT_PIPELINE;
 
     private static final @Nullable MethodHandle BLIT_WITH_PIPELINE;
+    private static final @Nullable MethodHandle BLIT_COLOR_WITH_PIPELINE;
     private static final @Nullable MethodHandle BLIT_NO_PIPELINE;
     private static final @Nullable MethodHandle BLIT_SPRITE_WITH_PIPELINE;
+    private static final @Nullable MethodHandle BLIT_SPRITE_COLOR_WITH_PIPELINE;
     private static final @Nullable MethodHandle BLIT_SPRITE_NO_PIPELINE;
     private static final @Nullable MethodHandle FILL_WITH_PIPELINE;
     private static final @Nullable MethodHandle FILL_NO_PIPELINE;
@@ -59,8 +61,10 @@ public final class RenderCompat {
         Class<?> g = GuiGraphicsExtractor.class;
 
         MethodHandle blitWith = null;
+        MethodHandle blitColorWith = null;
         MethodHandle blitNo = null;
         MethodHandle blitSpriteWith = null;
+        MethodHandle blitSpriteColorWith = null;
         MethodHandle blitSpriteNo = null;
         MethodHandle fillWith = null;
         MethodHandle fillNo = null;
@@ -72,10 +76,22 @@ public final class RenderCompat {
                     float.class, float.class,
                     int.class, int.class,
                     int.class, int.class);
+            blitColorWith = findMethod(lookup, g, "blit",
+                    pipelineType, Identifier.class,
+                    int.class, int.class,
+                    float.class, float.class,
+                    int.class, int.class,
+                    int.class, int.class,
+                    int.class);
             blitSpriteWith = findMethod(lookup, g, "blitSprite",
                     pipelineType, Identifier.class,
                     int.class, int.class,
                     int.class, int.class);
+            blitSpriteColorWith = findMethod(lookup, g, "blitSprite",
+                    pipelineType, Identifier.class,
+                    int.class, int.class,
+                    int.class, int.class,
+                    int.class);
             fillWith = findMethod(lookup, g, "fill",
                     pipelineType,
                     int.class, int.class, int.class, int.class, int.class);
@@ -95,8 +111,10 @@ public final class RenderCompat {
                 int.class, int.class, int.class, int.class, int.class);
 
         BLIT_WITH_PIPELINE = blitWith;
+        BLIT_COLOR_WITH_PIPELINE = blitColorWith;
         BLIT_NO_PIPELINE = blitNo;
         BLIT_SPRITE_WITH_PIPELINE = blitSpriteWith;
+        BLIT_SPRITE_COLOR_WITH_PIPELINE = blitSpriteColorWith;
         BLIT_SPRITE_NO_PIPELINE = blitSpriteNo;
         FILL_WITH_PIPELINE = fillWith;
         FILL_NO_PIPELINE = fillNo;
@@ -126,6 +144,29 @@ public final class RenderCompat {
         }
     }
 
+    public static void blit(
+            GuiGraphicsExtractor graphics,
+            Identifier texture,
+            int x, int y,
+            float u, float v,
+            int width, int height,
+            int textureWidth, int textureHeight,
+            int color
+    ) {
+        if ((color >>> 24) == 0) {
+            return;
+        }
+        try {
+            if (BLIT_COLOR_WITH_PIPELINE != null && TEXTURED_PIPELINE != null) {
+                BLIT_COLOR_WITH_PIPELINE.invoke(graphics, TEXTURED_PIPELINE, texture, x, y, u, v, width, height, textureWidth, textureHeight, color);
+                return;
+            }
+        } catch (Throwable t) {
+            MapleModMenu.LOGGER.error("Failed to call tinted GuiGraphics blit for {}", texture, t);
+        }
+        blit(graphics, texture, x, y, u, v, width, height, textureWidth, textureHeight);
+    }
+
     public static void blitSprite(
             GuiGraphicsExtractor graphics,
             Identifier sprite,
@@ -144,6 +185,27 @@ public final class RenderCompat {
         } catch (Throwable t) {
             MapleModMenu.LOGGER.error("Failed to call GuiGraphics blitSprite for {}", sprite, t);
         }
+    }
+
+    public static void blitSprite(
+            GuiGraphicsExtractor graphics,
+            Identifier sprite,
+            int x, int y,
+            int width, int height,
+            int color
+    ) {
+        if ((color >>> 24) == 0) {
+            return;
+        }
+        try {
+            if (BLIT_SPRITE_COLOR_WITH_PIPELINE != null && TEXTURED_PIPELINE != null) {
+                BLIT_SPRITE_COLOR_WITH_PIPELINE.invoke(graphics, TEXTURED_PIPELINE, sprite, x, y, width, height, color);
+                return;
+            }
+        } catch (Throwable t) {
+            MapleModMenu.LOGGER.error("Failed to call tinted GuiGraphics blitSprite for {}", sprite, t);
+        }
+        blitSprite(graphics, sprite, x, y, width, height);
     }
 
     public static void fill(

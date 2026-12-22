@@ -3,6 +3,7 @@ package org.anjisuan608.modmenu.forge;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.resources.Identifier;
+import net.minecraft.util.ARGB;
 import net.minecraftforge.client.gui.TitleScreenModUpdateIndicator;
 import net.minecraftforge.client.loading.ClientModLoader;
 import net.minecraftforge.fml.VersionChecker;
@@ -60,6 +61,11 @@ final class ForgeUpdateIndicator extends TitleScreenModUpdateIndicator {
             return;
         }
 
+        float alpha = trackedButton.getAlpha();
+        if (alpha <= 0.02F) {
+            return;
+        }
+
         int bx = trackedButton.getX();
         int by = trackedButton.getY();
         int bw = trackedButton.getWidth();
@@ -78,6 +84,6 @@ final class ForgeUpdateIndicator extends TitleScreenModUpdateIndicator {
 
         float u = status.getSheetOffset() * 8;
         float v = (status.isAnimated() && ((System.currentTimeMillis() / 800 & 1) == 1)) ? 8 : 0;
-        RenderCompat.blit(graphics, VERSION_CHECK_ICONS, drawX, drawY, u, v, 8, 8, 64, 16);
+        RenderCompat.blit(graphics, VERSION_CHECK_ICONS, drawX, drawY, u, v, 8, 8, 64, 16, ARGB.white(alpha));
     }
 }

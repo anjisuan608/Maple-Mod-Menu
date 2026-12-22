@@ -1,6 +1,7 @@
 package org.anjisuan608.modmenu.fabric;
 
 import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.components.ScrollableLayout;
 import net.minecraft.client.gui.components.StringWidget;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.layouts.GridLayout;
@@ -36,6 +37,7 @@ public class FabricConfigScreen extends Screen {
     private boolean checkAlphaUpdates;
 
     private @Nullable HeaderAndFooterLayout layout;
+    private @Nullable ScrollableLayout scrollableBody;
 
     public FabricConfigScreen(@Nullable Screen lastScreen, FabricConfigManager config) {
         super(Component.translatable("maplemodmenu.config.title"));
@@ -99,7 +101,11 @@ public class FabricConfigScreen extends Screen {
         rows.addChild(toggle("maplemodmenu.config.fabric.checkAlphaUpdates", this.checkAlphaUpdates,
                 (_, val) -> this.checkAlphaUpdates = val));
 
-        this.layout.addToContents(grid);
+        grid.arrangeElements();
+        this.scrollableBody = new ScrollableLayout(this.minecraft, grid, this.layout.getContentHeight());
+        this.scrollableBody.setMinWidth(LABEL_WIDTH + CONTROL_WIDTH + 10);
+        this.scrollableBody.arrangeElements();
+        this.layout.addToContents(this.scrollableBody);
 
         LinearLayout footer = this.layout.addToFooter(LinearLayout.horizontal().spacing(8));
         footer.addChild(Button.builder(CommonComponents.GUI_CANCEL, _ -> this.onClose()).width(120).build());
@@ -155,6 +161,10 @@ public class FabricConfigScreen extends Screen {
     @Override
     protected void repositionElements() {
         if (this.layout != null) {
+            if (this.scrollableBody != null) {
+                this.scrollableBody.setMaxHeight(this.layout.getContentHeight());
+                this.scrollableBody.arrangeElements();
+            }
             this.layout.arrangeElements();
         }
     }
