@@ -232,6 +232,10 @@ public final class TitleScreenButtonLayout {
         return createModsIconButton(client, screen, modsButtonX, rowY);
     }
 
+    public static boolean isModsButton(AbstractWidget widget) {
+        return widget instanceof ModsIconButton || widget instanceof ModsLongButton;
+    }
+
     /**
      * Identifies whether a widget is Forge's original non-icon "Mods" button so it can be removed.
      */

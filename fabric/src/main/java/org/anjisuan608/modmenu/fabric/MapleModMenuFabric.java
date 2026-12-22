@@ -4,6 +4,7 @@ import org.anjisuan608.modmenu.MapleModMenu;
 import org.anjisuan608.modmenu.client.gui.ModListScreen;
 import org.anjisuan608.modmenu.client.gui.TitleScreenButtonLayout;
 import org.anjisuan608.modmenu.compat.WidgetCompat;
+import java.lang.ref.WeakReference;
 import java.util.List;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
@@ -16,7 +17,14 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.TitleScreen;
 import net.minecraft.network.chat.Component;
 
+import org.jspecify.annotations.Nullable;
+
 public class MapleModMenuFabric implements ClientModInitializer {
+    private static @Nullable WeakReference<Button> titleScreenModsButtonRef;
+
+    public static @Nullable Button getTitleScreenModsButton() {
+        return titleScreenModsButtonRef != null ? titleScreenModsButtonRef.get() : null;
+    }
     @Override
     public void onInitializeClient() {
         FabricConfigManager.loadAndRegister();
@@ -38,6 +46,14 @@ public class MapleModMenuFabric implements ClientModInitializer {
         Button modsButton = TitleScreenButtonLayout.addModsButton(client, screen, buttons, scaledWidth, scaledHeight);
         if (modsButton != null) {
             buttons.add(modsButton);
+            titleScreenModsButtonRef = new WeakReference<>(modsButton);
+        } else {
+            for (AbstractWidget widget : buttons) {
+                if (widget instanceof Button button && TitleScreenButtonLayout.isModsButton(widget)) {
+                    titleScreenModsButtonRef = new WeakReference<>(button);
+                    break;
+                }
+            }
         }
     }
 

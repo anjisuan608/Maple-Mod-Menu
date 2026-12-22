@@ -87,6 +87,10 @@ public class FabricModListPlatform implements ModListPlatform {
         return FabricConfigManager.get().enableUpdateChecks();
     }
 
+    public boolean hasAnyUpdate() {
+        return isVersionCheckEnabled() && !updateResults.isEmpty();
+    }
+
     @Override
     public boolean shouldShowLibraries() {
         return FabricConfigManager.get().showLibraries();
