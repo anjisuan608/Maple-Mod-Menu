@@ -27,6 +27,8 @@ public final class FabricConfigManager {
 
     public static final class Data {
         public boolean enableUpdateChecks = true;
+        public boolean checkBetaUpdates = false;
+        public boolean checkAlphaUpdates = false;
         public boolean showLibraries = true;
         public boolean countLibraries = true;
         public boolean countChildren = true;
@@ -92,6 +94,24 @@ public final class FabricConfigManager {
 
     public void setEnableUpdateChecks(boolean enableUpdateChecks) {
         this.data.enableUpdateChecks = enableUpdateChecks;
+        save();
+    }
+
+    public boolean checkBetaUpdates() {
+        return data.checkBetaUpdates;
+    }
+
+    public void setCheckBetaUpdates(boolean checkBetaUpdates) {
+        this.data.checkBetaUpdates = checkBetaUpdates;
+        save();
+    }
+
+    public boolean checkAlphaUpdates() {
+        return data.checkAlphaUpdates;
+    }
+
+    public void setCheckAlphaUpdates(boolean checkAlphaUpdates) {
+        this.data.checkAlphaUpdates = checkAlphaUpdates;
         save();
     }
 

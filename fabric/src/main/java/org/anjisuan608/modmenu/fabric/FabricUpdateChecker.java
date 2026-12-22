@@ -346,6 +346,11 @@ final class FabricUpdateChecker {
         if (actual == null) {
             return true;
         }
-        return actual.ordinal() >= preferred.ordinal();
+        FabricConfigManager config = FabricConfigManager.get();
+        return switch (actual) {
+            case RELEASE -> true;
+            case BETA -> config.checkBetaUpdates();
+            case ALPHA -> config.checkAlphaUpdates();
+        };
     }
 }

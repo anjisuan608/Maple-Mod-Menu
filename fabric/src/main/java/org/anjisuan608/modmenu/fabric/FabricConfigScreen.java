@@ -9,6 +9,7 @@ import net.minecraft.client.gui.layouts.LinearLayout;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
+import org.anjisuan608.modmenu.MapleModMenu;
 import org.anjisuan608.modmenu.client.gui.ModListScreen;
 import org.anjisuan608.modmenu.compat.CycleButtonCompat;
 import org.anjisuan608.modmenu.compat.WidgetCompat;
@@ -24,11 +25,13 @@ public class FabricConfigScreen extends Screen {
 
     private final @Nullable Screen lastScreen;
     private final FabricConfigManager config;
-    private boolean enableUpdateChecks;
     private boolean showLibraries;
     private boolean countLibraries;
     private boolean countChildren;
     private boolean countHiddenMods;
+    private boolean enableUpdateChecks;
+    private boolean checkBetaUpdates;
+    private boolean checkAlphaUpdates;
 
     private @Nullable HeaderAndFooterLayout layout;
 
@@ -36,11 +39,13 @@ public class FabricConfigScreen extends Screen {
         super(Component.translatable("maplemodmenu.config.title"));
         this.lastScreen = lastScreen;
         this.config = config;
-        this.enableUpdateChecks = config.enableUpdateChecks();
         this.showLibraries = config.showLibraries();
         this.countLibraries = config.countLibraries();
         this.countChildren = config.countChildren();
         this.countHiddenMods = config.countHiddenMods();
+        this.enableUpdateChecks = config.enableUpdateChecks();
+        this.checkBetaUpdates = config.checkBetaUpdates();
+        this.checkAlphaUpdates = config.checkAlphaUpdates();
     }
 
     @Override
@@ -54,64 +59,83 @@ public class FabricConfigScreen extends Screen {
         GridLayout.RowHelper rows = grid.createRowHelper(2);
         grid.defaultCellSetting().alignVerticallyMiddle();
 
-        rows.addChild(new StringWidget(LABEL_WIDTH, ROW_HEIGHT, Component.translatable("maplemodmenu.config.fabric.enableUpdateChecks"), this.font));
-        rows.addChild(CycleButtonCompat.createOnOffButton(
-                0, 0, CONTROL_WIDTH, ROW_HEIGHT,
-                Component.translatable("maplemodmenu.config.fabric.enableUpdateChecks"),
-                this.enableUpdateChecks,
-                Tooltip.create(Component.translatable("maplemodmenu.config.fabric.enableUpdateChecks.tooltip")),
-                (_, val) -> this.enableUpdateChecks = val));
-
-        rows.addChild(new StringWidget(LABEL_WIDTH, ROW_HEIGHT, Component.translatable("maplemodmenu.config.fabric.showLibraries"), this.font));
-        rows.addChild(CycleButtonCompat.createOnOffButton(
-                0, 0, CONTROL_WIDTH, ROW_HEIGHT,
-                Component.translatable("maplemodmenu.config.fabric.showLibraries"),
-                this.showLibraries,
-                Tooltip.create(Component.translatable("maplemodmenu.config.fabric.showLibraries.tooltip")),
+        rows.addChild(label("maplemodmenu.config.fabric.showLibraries"));
+        rows.addChild(toggle("maplemodmenu.config.fabric.showLibraries", this.showLibraries,
                 (_, val) -> this.showLibraries = val));
 
-        rows.addChild(new StringWidget(LABEL_WIDTH, ROW_HEIGHT, Component.translatable("maplemodmenu.config.fabric.countLibraries"), this.font));
-        rows.addChild(CycleButtonCompat.createOnOffButton(
-                0, 0, CONTROL_WIDTH, ROW_HEIGHT,
-                Component.translatable("maplemodmenu.config.fabric.countLibraries"),
-                this.countLibraries,
-                Tooltip.create(Component.translatable("maplemodmenu.config.fabric.countLibraries.tooltip")),
+        rows.addChild(label("maplemodmenu.config.fabric.countLibraries"));
+        rows.addChild(toggle("maplemodmenu.config.fabric.countLibraries", this.countLibraries,
                 (_, val) -> this.countLibraries = val));
 
-        rows.addChild(new StringWidget(LABEL_WIDTH, ROW_HEIGHT, Component.translatable("maplemodmenu.config.fabric.countChildren"), this.font));
-        rows.addChild(CycleButtonCompat.createOnOffButton(
-                0, 0, CONTROL_WIDTH, ROW_HEIGHT,
-                Component.translatable("maplemodmenu.config.fabric.countChildren"),
-                this.countChildren,
-                Tooltip.create(Component.translatable("maplemodmenu.config.fabric.countChildren.tooltip")),
+        rows.addChild(label("maplemodmenu.config.fabric.countChildren"));
+        rows.addChild(toggle("maplemodmenu.config.fabric.countChildren", this.countChildren,
                 (_, val) -> this.countChildren = val));
 
-        rows.addChild(new StringWidget(LABEL_WIDTH, ROW_HEIGHT, Component.translatable("maplemodmenu.config.fabric.countHiddenMods"), this.font));
-        rows.addChild(CycleButtonCompat.createOnOffButton(
-                0, 0, CONTROL_WIDTH, ROW_HEIGHT,
-                Component.translatable("maplemodmenu.config.fabric.countHiddenMods"),
-                this.countHiddenMods,
-                Tooltip.create(Component.translatable("maplemodmenu.config.fabric.countHiddenMods.tooltip")),
+        rows.addChild(label("maplemodmenu.config.fabric.countHiddenMods"));
+        rows.addChild(toggle("maplemodmenu.config.fabric.countHiddenMods", this.countHiddenMods,
                 (_, val) -> this.countHiddenMods = val));
+
+        rows.addChild(label("maplemodmenu.config.fabric.enableUpdateChecks"));
+        rows.addChild(toggle("maplemodmenu.config.fabric.enableUpdateChecks", this.enableUpdateChecks,
+                (_, val) -> this.enableUpdateChecks = val));
+
+        rows.addChild(label("maplemodmenu.config.fabric.checkBetaUpdates"));
+        rows.addChild(toggle("maplemodmenu.config.fabric.checkBetaUpdates", this.checkBetaUpdates,
+                (_, val) -> this.checkBetaUpdates = val));
+
+        rows.addChild(label("maplemodmenu.config.fabric.checkAlphaUpdates"));
+        rows.addChild(toggle("maplemodmenu.config.fabric.checkAlphaUpdates", this.checkAlphaUpdates,
+                (_, val) -> this.checkAlphaUpdates = val));
 
         this.layout.addToContents(grid);
 
         LinearLayout footer = this.layout.addToFooter(LinearLayout.horizontal().spacing(8));
         footer.addChild(Button.builder(CommonComponents.GUI_CANCEL, _ -> this.onClose()).width(120).build());
-        footer.addChild(Button.builder(CommonComponents.GUI_DONE, _ -> {
-            this.config.setEnableUpdateChecks(this.enableUpdateChecks);
-            this.config.setShowLibraries(this.showLibraries);
-            this.config.setCountLibraries(this.countLibraries);
-            this.config.setCountChildren(this.countChildren);
-            this.config.setCountHiddenMods(this.countHiddenMods);
-            if (this.lastScreen instanceof ModListScreen modListScreen) {
-                modListScreen.reloadEntries();
-            }
-            this.onClose();
-        }).width(120).build());
+        footer.addChild(Button.builder(CommonComponents.GUI_DONE, _ -> saveAndClose()).width(120).build());
 
         this.layout.visitWidgets(this::addRenderableWidget);
         this.repositionElements();
+    }
+
+    private StringWidget label(String key) {
+        return new StringWidget(LABEL_WIDTH, ROW_HEIGHT, Component.translatable(key), this.font);
+    }
+
+    private net.minecraft.client.gui.components.AbstractWidget toggle(
+            String key,
+            boolean initial,
+            java.util.function.BiConsumer<Object, Boolean> onChange
+    ) {
+        return CycleButtonCompat.createOnOffButton(
+                0, 0, CONTROL_WIDTH, ROW_HEIGHT,
+                Component.translatable(key),
+                initial,
+                Tooltip.create(Component.translatable(key + ".tooltip")),
+                onChange
+        );
+    }
+
+    private void saveAndClose() {
+        boolean updateSettingsChanged =
+                this.config.enableUpdateChecks() != this.enableUpdateChecks
+                        || this.config.checkBetaUpdates() != this.checkBetaUpdates
+                        || this.config.checkAlphaUpdates() != this.checkAlphaUpdates;
+
+        this.config.setShowLibraries(this.showLibraries);
+        this.config.setCountLibraries(this.countLibraries);
+        this.config.setCountChildren(this.countChildren);
+        this.config.setCountHiddenMods(this.countHiddenMods);
+        this.config.setEnableUpdateChecks(this.enableUpdateChecks);
+        this.config.setCheckBetaUpdates(this.checkBetaUpdates);
+        this.config.setCheckAlphaUpdates(this.checkAlphaUpdates);
+
+        if (updateSettingsChanged && MapleModMenu.isInitialized() && MapleModMenu.platform() instanceof FabricModListPlatform fabricPlatform) {
+            fabricPlatform.retriggerUpdateChecks();
+        }
+        if (this.lastScreen instanceof ModListScreen modListScreen) {
+            modListScreen.reloadEntries();
+        }
+        this.onClose();
     }
 
     @Override

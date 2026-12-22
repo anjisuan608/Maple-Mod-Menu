@@ -138,6 +138,13 @@ public class FabricModListPlatform implements ModListPlatform {
         startUpdateChecksIfNeeded();
     }
 
+    void retriggerUpdateChecks() {
+        ensureEntrypointsLoaded();
+        updateResults.clear();
+        updateChecksStarted.set(false);
+        startUpdateChecksIfNeeded();
+    }
+
     private void ensureEntrypointsLoaded() {
         if (entrypointsLoaded) {
             return;
