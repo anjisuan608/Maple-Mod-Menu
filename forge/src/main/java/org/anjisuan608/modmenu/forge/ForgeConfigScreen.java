@@ -11,6 +11,7 @@ import net.minecraft.client.gui.layouts.LinearLayout;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
+import org.anjisuan608.modmenu.client.gui.ModListScreen;
 import org.anjisuan608.modmenu.compat.CycleButtonCompat;
 import org.anjisuan608.modmenu.compat.WidgetCompat;
 import org.jspecify.annotations.Nullable;
@@ -179,6 +180,9 @@ public class ForgeConfigScreen extends Screen {
                 this.requireSquareLogo,
                 maxRatio
         ));
+        if (this.lastScreen instanceof ModListScreen modListScreen) {
+            modListScreen.reloadEntries();
+        }
         this.onClose();
     }
 

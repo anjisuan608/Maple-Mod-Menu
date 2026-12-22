@@ -9,6 +9,7 @@ import net.minecraft.client.gui.layouts.LinearLayout;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
+import org.anjisuan608.modmenu.client.gui.ModListScreen;
 import org.anjisuan608.modmenu.compat.CycleButtonCompat;
 import org.anjisuan608.modmenu.compat.WidgetCompat;
 import org.jspecify.annotations.Nullable;
@@ -70,6 +71,9 @@ public class FabricConfigScreen extends Screen {
         footer.addChild(Button.builder(CommonComponents.GUI_DONE, _ -> {
             this.config.setEnableUpdateChecks(this.enableUpdateChecks);
             this.config.setShowLibraries(this.showLibraries);
+            if (this.lastScreen instanceof ModListScreen modListScreen) {
+                modListScreen.reloadEntries();
+            }
             this.onClose();
         }).width(120).build());
 

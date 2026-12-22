@@ -225,6 +225,18 @@ public class ModListScreen extends Screen {
         WidgetCompat.setScreen(this.minecraft, this.lastScreen);
     }
 
+    public void reloadEntries() {
+        if (this.displayList == null || this.minecraft == null) {
+            return;
+        }
+        this.clearEntries();
+        for (ModDisplayInfo mod : this.mods) {
+            this.allEntries.add(this.displayList.new Entry(this.platform.getVersionCheckResult(mod.id()), mod));
+        }
+        this.rebuildParentChildIndex();
+        this.updateModsList();
+    }
+
     private void clearEntries() {
         TextureManager textureManager = this.minecraft.getTextureManager();
         for (ModsList.Entry entry : this.allEntries) {
