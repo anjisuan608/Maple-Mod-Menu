@@ -21,6 +21,8 @@ import org.anjisuan608.modmenu.client.gui.TitleScreenButtonLayout;
  * Isolated client-only initializer for Forge so dedicated servers never load client classes.
  */
 final class ForgeClientEntry {
+    private static final int ROW_STRIDE = 24;
+
     private ForgeClientEntry() {}
 
     static void init(FMLJavaModLoadingContext context) {
@@ -65,13 +67,20 @@ final class ForgeClientEntry {
 
         if (removedForgeMods != null) {
             event.removeListener(removedForgeMods);
-            // If Forge shrunk a sibling button (e.g. Realms on TitleScreen) to share the row with Mods, restore its full width
             int removedY = removedForgeMods.getY();
             if (screen instanceof TitleScreen) {
+                // If Forge shrunk Realms to share the row with Mods, restore it to full 200px width
                 for (AbstractWidget widget : widgets) {
                     if (Math.abs(widget.getY() - removedY) <= 2 && widget.getWidth() > 20 && widget.getWidth() <= 100) {
                         widget.setWidth(200);
                         widget.setX((screen.width - 200) / 2);
+                    }
+                }
+            } else if (screen instanceof PauseScreen) {
+                // Shift widgets below the removed Forge Mods button (e.g. Save & Quit) back up by one row
+                for (AbstractWidget widget : widgets) {
+                    if (widget.getY() > removedY + 2) {
+                        widget.setY(widget.getY() - ROW_STRIDE);
                     }
                 }
             }
@@ -86,6 +95,21 @@ final class ForgeClientEntry {
         );
         if (modsButton != null) {
             event.addListener(modsButton);
+            if (screen instanceof TitleScreen titleScreen) {
+                attachUpdateIndicator(titleScreen, modsButton);
+            }
+        }
+    }
+
+    private static void attachUpdateIndicator(TitleScreen titleScreen, Button modsButton) {
+        try {
+            Field field = TitleScreen.class.getDeclaredField("modUpdateNotification");
+            field.setAccessible(true);
+            ForgeUpdateIndicator indicator = new ForgeUpdateIndicator(modsButton);
+            indicator.init();
+            field.set(titleScreen, indicator);
+        } catch (Throwable t) {
+            MapleModMenu.LOGGER.debug("Could not rebind Forge TitleScreenModUpdateIndicator to Mods button", t);
         }
     }
 

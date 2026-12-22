@@ -1,6 +1,6 @@
 # Third-Party Notices
 
-This project (`maplemodmenu` / Maple Mod Menu) is maintained by **anjisuan608** with contributions/credits to **luoangguichen**, and is licensed under the **GNU Lesser General Public License v2.1 (`LGPL-2.1-only`)** (see [LICENSE](LICENSE)).
+This project (`maplemodmenu` / Maple Mod Menu) is maintained by **anjisuan608** with contributions/credits to **luosangguichen**, and is licensed under the **GNU Lesser General Public License v2.1 (`LGPL-2.1-only`)** (see [LICENSE](LICENSE)).
 
 The following third-party open-source projects were referenced, ported, or implemented for API compatibility:
 
