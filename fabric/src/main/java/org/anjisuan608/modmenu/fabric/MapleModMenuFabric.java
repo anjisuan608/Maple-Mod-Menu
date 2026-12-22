@@ -20,7 +20,9 @@ public class MapleModMenuFabric implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
         FabricConfigManager.loadAndRegister();
-        MapleModMenu.setPlatform(new FabricModListPlatform());
+        FabricModListPlatform platform = new FabricModListPlatform();
+        MapleModMenu.setPlatform(platform);
+        platform.triggerUpdateChecksOnStartup();
 
         ScreenEvents.AFTER_INIT.register((client, screen, scaledWidth, scaledHeight) -> {
             if (screen instanceof TitleScreen) {
