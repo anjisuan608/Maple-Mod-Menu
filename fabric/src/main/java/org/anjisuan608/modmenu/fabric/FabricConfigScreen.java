@@ -29,6 +29,8 @@ public class FabricConfigScreen extends Screen {
     private boolean countLibraries;
     private boolean countChildren;
     private boolean countHiddenMods;
+    private boolean translateModNames;
+    private boolean translateModDescriptions;
     private boolean enableUpdateChecks;
     private boolean checkBetaUpdates;
     private boolean checkAlphaUpdates;
@@ -43,6 +45,8 @@ public class FabricConfigScreen extends Screen {
         this.countLibraries = config.countLibraries();
         this.countChildren = config.countChildren();
         this.countHiddenMods = config.countHiddenMods();
+        this.translateModNames = config.translateModNames();
+        this.translateModDescriptions = config.translateModDescriptions();
         this.enableUpdateChecks = config.enableUpdateChecks();
         this.checkBetaUpdates = config.checkBetaUpdates();
         this.checkAlphaUpdates = config.checkAlphaUpdates();
@@ -74,6 +78,14 @@ public class FabricConfigScreen extends Screen {
         rows.addChild(label("maplemodmenu.config.fabric.countHiddenMods"));
         rows.addChild(toggle("maplemodmenu.config.fabric.countHiddenMods", this.countHiddenMods,
                 (_, val) -> this.countHiddenMods = val));
+
+        rows.addChild(label("maplemodmenu.config.fabric.translateModNames"));
+        rows.addChild(toggle("maplemodmenu.config.fabric.translateModNames", this.translateModNames,
+                (_, val) -> this.translateModNames = val));
+
+        rows.addChild(label("maplemodmenu.config.fabric.translateModDescriptions"));
+        rows.addChild(toggle("maplemodmenu.config.fabric.translateModDescriptions", this.translateModDescriptions,
+                (_, val) -> this.translateModDescriptions = val));
 
         rows.addChild(label("maplemodmenu.config.fabric.enableUpdateChecks"));
         rows.addChild(toggle("maplemodmenu.config.fabric.enableUpdateChecks", this.enableUpdateChecks,
@@ -125,6 +137,8 @@ public class FabricConfigScreen extends Screen {
         this.config.setCountLibraries(this.countLibraries);
         this.config.setCountChildren(this.countChildren);
         this.config.setCountHiddenMods(this.countHiddenMods);
+        this.config.setTranslateModNames(this.translateModNames);
+        this.config.setTranslateModDescriptions(this.translateModDescriptions);
         this.config.setEnableUpdateChecks(this.enableUpdateChecks);
         this.config.setCheckBetaUpdates(this.checkBetaUpdates);
         this.config.setCheckAlphaUpdates(this.checkAlphaUpdates);

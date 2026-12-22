@@ -49,6 +49,17 @@ public class FabricModDisplayInfo implements ModDisplayInfo {
 
     @Override
     public Component displayName() {
+        if (FabricConfigManager.get().translateModNames()) {
+            Language lang = Language.getInstance();
+            String nfKey = "neoforge.screen.mods.info.name." + id();
+            if (lang.has(nfKey)) {
+                return Component.translatable(nfKey);
+            }
+            String mmKey = "modmenu.nameTranslation." + id();
+            if (lang.has(mmKey)) {
+                return Component.translatable(mmKey);
+            }
+        }
         String name = metadata.getName();
         return Component.literal(name == null || name.isEmpty() ? id() : name);
     }
@@ -84,14 +95,16 @@ public class FabricModDisplayInfo implements ModDisplayInfo {
         if (id().equals(Identifier.DEFAULT_NAMESPACE) && (metadata.getDescription() == null || metadata.getDescription().isEmpty())) {
             return Component.empty();
         }
-        Language lang = Language.getInstance();
-        String nfKey = "neoforge.screen.mods.info.description." + id();
-        if (lang.has(nfKey)) {
-            return Component.translatable(nfKey);
-        }
-        String mmKey = "modmenu.descriptionTranslation." + id();
-        if (lang.has(mmKey)) {
-            return Component.translatable(mmKey);
+        if (FabricConfigManager.get().translateModDescriptions()) {
+            Language lang = Language.getInstance();
+            String nfKey = "neoforge.screen.mods.info.description." + id();
+            if (lang.has(nfKey)) {
+                return Component.translatable(nfKey);
+            }
+            String mmKey = "modmenu.descriptionTranslation." + id();
+            if (lang.has(mmKey)) {
+                return Component.translatable(mmKey);
+            }
         }
         String desc = metadata.getDescription();
         return desc == null || desc.isEmpty() ? Component.empty() : Component.literal(desc);

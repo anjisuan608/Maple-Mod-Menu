@@ -33,6 +33,8 @@ public final class FabricConfigManager {
         public boolean countLibraries = true;
         public boolean countChildren = true;
         public boolean countHiddenMods = true;
+        public boolean translateModNames = true;
+        public boolean translateModDescriptions = true;
     }
 
     public static FabricConfigManager loadAndRegister() {
@@ -148,6 +150,24 @@ public final class FabricConfigManager {
 
     public void setCountHiddenMods(boolean countHiddenMods) {
         this.data.countHiddenMods = countHiddenMods;
+        save();
+    }
+
+    public boolean translateModNames() {
+        return data.translateModNames;
+    }
+
+    public void setTranslateModNames(boolean translateModNames) {
+        this.data.translateModNames = translateModNames;
+        save();
+    }
+
+    public boolean translateModDescriptions() {
+        return data.translateModDescriptions;
+    }
+
+    public void setTranslateModDescriptions(boolean translateModDescriptions) {
+        this.data.translateModDescriptions = translateModDescriptions;
         save();
     }
 }
