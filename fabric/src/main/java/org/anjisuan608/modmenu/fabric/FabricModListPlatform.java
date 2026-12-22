@@ -5,6 +5,7 @@ import com.terraformersmc.modmenu.api.ModMenuApi;
 import com.terraformersmc.modmenu.api.UpdateChecker;
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
@@ -89,6 +90,47 @@ public class FabricModListPlatform implements ModListPlatform {
     @Override
     public boolean shouldShowLibraries() {
         return FabricConfigManager.get().showLibraries();
+    }
+
+    /**
+     * Computes the mod count displayed on the bottom-left of {@code TitleScreen}
+     * according to {@code countLibraries}, {@code countChildren}, and {@code countHiddenMods}.
+     */
+    public static int getDisplayedModCount() {
+        FabricConfigManager config = FabricConfigManager.get();
+        boolean countLibraries = config.countLibraries();
+        boolean countChildren = config.countChildren();
+        boolean countHiddenMods = config.countHiddenMods();
+
+        Collection<ModContainer> allMods = FabricLoader.getInstance().getAllMods();
+        List<FabricModDisplayInfo> infos = new ArrayList<>(allMods.size());
+        java.util.Set<String> allIds = new java.util.HashSet<>(allMods.size());
+        for (ModContainer container : allMods) {
+            String id = container.getMetadata().getId();
+            if (id.equals("java") || id.equals("minecraft")) {
+                continue;
+            }
+            infos.add(new FabricModDisplayInfo(container));
+            allIds.add(id);
+        }
+
+        int count = 0;
+        for (FabricModDisplayInfo info : infos) {
+            if (!countLibraries && info.isLibrary()) {
+                continue;
+            }
+            if (!countHiddenMods && info.isHidden()) {
+                continue;
+            }
+            if (!countChildren) {
+                String parentId = info.parentId();
+                if (parentId != null && !parentId.equals(info.id()) && allIds.contains(parentId)) {
+                    continue;
+                }
+            }
+            count++;
+        }
+        return count;
     }
 
     void triggerUpdateChecksOnStartup() {

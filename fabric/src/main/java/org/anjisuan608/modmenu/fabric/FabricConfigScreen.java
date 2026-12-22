@@ -26,6 +26,9 @@ public class FabricConfigScreen extends Screen {
     private final FabricConfigManager config;
     private boolean enableUpdateChecks;
     private boolean showLibraries;
+    private boolean countLibraries;
+    private boolean countChildren;
+    private boolean countHiddenMods;
 
     private @Nullable HeaderAndFooterLayout layout;
 
@@ -35,6 +38,9 @@ public class FabricConfigScreen extends Screen {
         this.config = config;
         this.enableUpdateChecks = config.enableUpdateChecks();
         this.showLibraries = config.showLibraries();
+        this.countLibraries = config.countLibraries();
+        this.countChildren = config.countChildren();
+        this.countHiddenMods = config.countHiddenMods();
     }
 
     @Override
@@ -64,6 +70,30 @@ public class FabricConfigScreen extends Screen {
                 Tooltip.create(Component.translatable("maplemodmenu.config.fabric.showLibraries.tooltip")),
                 (_, val) -> this.showLibraries = val));
 
+        rows.addChild(new StringWidget(LABEL_WIDTH, ROW_HEIGHT, Component.translatable("maplemodmenu.config.fabric.countLibraries"), this.font));
+        rows.addChild(CycleButtonCompat.createOnOffButton(
+                0, 0, CONTROL_WIDTH, ROW_HEIGHT,
+                Component.translatable("maplemodmenu.config.fabric.countLibraries"),
+                this.countLibraries,
+                Tooltip.create(Component.translatable("maplemodmenu.config.fabric.countLibraries.tooltip")),
+                (_, val) -> this.countLibraries = val));
+
+        rows.addChild(new StringWidget(LABEL_WIDTH, ROW_HEIGHT, Component.translatable("maplemodmenu.config.fabric.countChildren"), this.font));
+        rows.addChild(CycleButtonCompat.createOnOffButton(
+                0, 0, CONTROL_WIDTH, ROW_HEIGHT,
+                Component.translatable("maplemodmenu.config.fabric.countChildren"),
+                this.countChildren,
+                Tooltip.create(Component.translatable("maplemodmenu.config.fabric.countChildren.tooltip")),
+                (_, val) -> this.countChildren = val));
+
+        rows.addChild(new StringWidget(LABEL_WIDTH, ROW_HEIGHT, Component.translatable("maplemodmenu.config.fabric.countHiddenMods"), this.font));
+        rows.addChild(CycleButtonCompat.createOnOffButton(
+                0, 0, CONTROL_WIDTH, ROW_HEIGHT,
+                Component.translatable("maplemodmenu.config.fabric.countHiddenMods"),
+                this.countHiddenMods,
+                Tooltip.create(Component.translatable("maplemodmenu.config.fabric.countHiddenMods.tooltip")),
+                (_, val) -> this.countHiddenMods = val));
+
         this.layout.addToContents(grid);
 
         LinearLayout footer = this.layout.addToFooter(LinearLayout.horizontal().spacing(8));
@@ -71,6 +101,9 @@ public class FabricConfigScreen extends Screen {
         footer.addChild(Button.builder(CommonComponents.GUI_DONE, _ -> {
             this.config.setEnableUpdateChecks(this.enableUpdateChecks);
             this.config.setShowLibraries(this.showLibraries);
+            this.config.setCountLibraries(this.countLibraries);
+            this.config.setCountChildren(this.countChildren);
+            this.config.setCountHiddenMods(this.countHiddenMods);
             if (this.lastScreen instanceof ModListScreen modListScreen) {
                 modListScreen.reloadEntries();
             }

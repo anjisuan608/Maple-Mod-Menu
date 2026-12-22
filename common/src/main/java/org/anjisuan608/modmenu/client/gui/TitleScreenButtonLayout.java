@@ -177,13 +177,8 @@ public final class TitleScreenButtonLayout {
      * @return the created button, or {@code null} if a Mods button is already present in the row.
      */
     public static @Nullable Button addToIconRow(Minecraft client, Screen screen, List<AbstractWidget> widgets, int scaledWidth, int scaledHeight) {
-        Component modsTooltipText = Component.translatable("maplemodmenu.button.mods");
         for (AbstractWidget widget : widgets) {
             if (widget instanceof ModsIconButton) {
-                return null;
-            }
-            if (widget.getMessage().getString().equalsIgnoreCase(modsTooltipText.getString())
-                    && widget.getWidth() == ICON_BUTTON_SIZE) {
                 return null;
             }
         }

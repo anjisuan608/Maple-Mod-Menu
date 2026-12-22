@@ -42,6 +42,14 @@
   "maplemodmenu.config.fabric.enableUpdateChecks.tooltip": "Run Mod Menu UpdateChecker entrypoints in the background and show update indicators.",
   "maplemodmenu.config.fabric.showLibraries": "Show Library Mods",
   "maplemodmenu.config.fabric.showLibraries.tooltip": "Display library / prerequisite mods in the mod list.",
+  "maplemodmenu.config.fabric.countLibraries": "Count Library Mods",
+  "maplemodmenu.config.fabric.countLibraries.tooltip": "Include library / prerequisite mods in the Title Screen mod count.",
+  "maplemodmenu.config.fabric.countChildren": "Count Child Mods",
+  "maplemodmenu.config.fabric.countChildren.tooltip": "Include nested / child mods in the Title Screen mod count.",
+  "maplemodmenu.config.fabric.countHiddenMods": "Count Hidden Mods",
+  "maplemodmenu.config.fabric.countHiddenMods.tooltip": "Include hidden / auto-generated mods in the Title Screen mod count.",
   "maplemodmenu.badge.client": "Client",
-  "maplemodmenu.badge.library": "Library"
+  "maplemodmenu.badge.library": "Library",
+  "maplemodmenu.modded": " (%s mods)",
+  "maplemodmenu.modded.one": " (1 mod)"
 }

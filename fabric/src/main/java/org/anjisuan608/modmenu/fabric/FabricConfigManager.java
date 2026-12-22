@@ -28,6 +28,9 @@ public final class FabricConfigManager {
     public static final class Data {
         public boolean enableUpdateChecks = true;
         public boolean showLibraries = true;
+        public boolean countLibraries = true;
+        public boolean countChildren = true;
+        public boolean countHiddenMods = true;
     }
 
     public static FabricConfigManager loadAndRegister() {
@@ -98,6 +101,33 @@ public final class FabricConfigManager {
 
     public void setShowLibraries(boolean showLibraries) {
         this.data.showLibraries = showLibraries;
+        save();
+    }
+
+    public boolean countLibraries() {
+        return data.countLibraries;
+    }
+
+    public void setCountLibraries(boolean countLibraries) {
+        this.data.countLibraries = countLibraries;
+        save();
+    }
+
+    public boolean countChildren() {
+        return data.countChildren;
+    }
+
+    public void setCountChildren(boolean countChildren) {
+        this.data.countChildren = countChildren;
+        save();
+    }
+
+    public boolean countHiddenMods() {
+        return data.countHiddenMods;
+    }
+
+    public void setCountHiddenMods(boolean countHiddenMods) {
+        this.data.countHiddenMods = countHiddenMods;
         save();
     }
 }

@@ -193,6 +193,13 @@ public class FabricModDisplayInfo implements ModDisplayInfo {
         return false;
     }
 
+    public boolean isHidden() {
+        if (metadata.containsCustomValue("fabric-loom:generated")) {
+            return true;
+        }
+        return getCustomBoolean("modmenu", "hidden").orElse(false);
+    }
+
     @Override
     public List<ModBadge> badges() {
         List<ModBadge> result = new ArrayList<>(2);

@@ -42,6 +42,14 @@
   "maplemodmenu.config.fabric.enableUpdateChecks.tooltip": "在后台运行 Mod Menu 的 UpdateChecker 更新检查器并显示更新角标。",
   "maplemodmenu.config.fabric.showLibraries": "显示前置模组",
   "maplemodmenu.config.fabric.showLibraries.tooltip": "在模组列表中显示前置/库模组。",
+  "maplemodmenu.config.fabric.countLibraries": "统计前置模组",
+  "maplemodmenu.config.fabric.countLibraries.tooltip": "在主菜单左下角的模组数量中计入前置/库模组。",
+  "maplemodmenu.config.fabric.countChildren": "统计附属模组",
+  "maplemodmenu.config.fabric.countChildren.tooltip": "在主菜单左下角的模组数量中计入子模组/附属模组。",
+  "maplemodmenu.config.fabric.countHiddenMods": "统计隐藏模组",
+  "maplemodmenu.config.fabric.countHiddenMods.tooltip": "在主菜单左下角的模组数量中计入隐藏或自动生成的内嵌模组。",
   "maplemodmenu.badge.client": "客户端",
-  "maplemodmenu.badge.library": "前置"
+  "maplemodmenu.badge.library": "前置",
+  "maplemodmenu.modded": "（%s个模组）",
+  "maplemodmenu.modded.one": "（1个模组）"
 }
