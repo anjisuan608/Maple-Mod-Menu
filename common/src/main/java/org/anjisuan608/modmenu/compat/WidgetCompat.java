@@ -2,6 +2,8 @@ package org.anjisuan608.modmenu.compat;
 
 import org.anjisuan608.modmenu.MapleModMenu;
 import java.io.File;
+import java.lang.invoke.MethodHandle;
+import java.lang.invoke.MethodHandles;
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
 import java.nio.file.Path;
@@ -10,6 +12,7 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.LogoRenderer;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.input.MouseButtonEvent;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -31,6 +34,8 @@ public final class WidgetCompat {
 
     private static final @Nullable Method LOGO_EXTRACT_3;
     private static final @Nullable Method LOGO_EXTRACT_4;
+    private static final @Nullable MethodHandle MOUSE_IS_LEFT;
+    private static final int LEFT_MOUSE_BUTTON;
 
     static {
         Method setVisible = null;
@@ -103,6 +108,32 @@ public final class WidgetCompat {
         }
         LOGO_EXTRACT_4 = logo4;
         LOGO_EXTRACT_3 = logo3;
+
+        MethodHandle mouseIsLeft = null;
+        try {
+            Method m = MouseButtonEvent.class.getMethod("isLeftMouse");
+            mouseIsLeft = MethodHandles.lookup().unreflect(m);
+        } catch (Throwable ignored) {
+        }
+        MOUSE_IS_LEFT = mouseIsLeft;
+
+        int leftButton = 0;
+        try {
+            Class<?> inputConstants = Class.forName("com.mojang.blaze3d.platform.InputConstants");
+            leftButton = inputConstants.getField("MOUSE_BUTTON_LEFT").getInt(null);
+        } catch (Throwable ignored) {
+        }
+        LEFT_MOUSE_BUTTON = leftButton;
+    }
+
+    public static boolean isLeftMouse(MouseButtonEvent event) {
+        if (MOUSE_IS_LEFT != null) {
+            try {
+                return (boolean) MOUSE_IS_LEFT.invoke(event);
+            } catch (Throwable ignored) {
+            }
+        }
+        return event.button() == LEFT_MOUSE_BUTTON;
     }
 
     private WidgetCompat() {}

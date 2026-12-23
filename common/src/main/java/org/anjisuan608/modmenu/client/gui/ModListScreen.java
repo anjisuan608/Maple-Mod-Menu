@@ -568,13 +568,14 @@ public class ModListScreen extends Screen {
                 renderEntry(graphics, hovered);
             }
 
-            // MC 26.2+ / 26.4+
+            // MC 26.1 ~ 26.4.1
             @Override
             public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
-                if (event.isLeftMouse() && handleIconToggleClick(event.x(), event.y())) {
+                boolean left = WidgetCompat.isLeftMouse(event);
+                if (left && handleIconToggleClick(event.x(), event.y())) {
                     return true;
                 }
-                return super.mouseClicked(event, doubleClick);
+                return left;
             }
 
             // MC 26.1
