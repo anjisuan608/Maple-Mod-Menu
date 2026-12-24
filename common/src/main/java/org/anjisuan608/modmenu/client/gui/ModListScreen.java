@@ -46,6 +46,10 @@ import net.minecraft.client.gui.components.MultiLineTextWidget;
 import net.minecraft.client.gui.components.ObjectSelectionList;
 import net.minecraft.client.gui.components.ScrollableLayout;
 import net.minecraft.client.gui.components.Tooltip;
+import net.minecraft.client.gui.components.events.ContainerEventHandler;
+import net.minecraft.client.gui.components.events.GuiEventListener;
+import net.minecraft.client.gui.narration.NarrationSupplier;
+import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.gui.layouts.EqualSpacingLayout;
 import net.minecraft.client.gui.layouts.FrameLayout;
 import net.minecraft.client.gui.layouts.GridLayout;
@@ -214,6 +218,54 @@ public class ModListScreen extends Screen {
         this.displayPanel.getMainLayout().arrangeElements();
         this.layout.arrangeElements();
         this.displayList.setScrollAmount(this.displayList.scrollAmount());
+    }
+
+    @Override
+    public boolean keyPressed(KeyEvent event) {
+        if (WidgetCompat.isFindShortcut(event) && this.search != null) {
+            this.setFocused(this.search);
+            this.search.setFocused(true);
+            this.search.moveCursorToEnd(false);
+            return true;
+        }
+        if (super.keyPressed(event)) {
+            return true;
+        }
+        if (WidgetCompat.isCopyShortcut(event)) {
+            String text = extractFocusedNarrationText();
+            if (text != null && !text.isEmpty()) {
+                this.minecraft.keyboardHandler.setClipboard(text);
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private @Nullable String extractFocusedNarrationText() {
+        GuiEventListener current = this.getFocused();
+        while (current instanceof ContainerEventHandler handler) {
+            GuiEventListener child = handler.getFocused();
+            if (child == null || child == current) {
+                break;
+            }
+            current = child;
+        }
+        if (current instanceof ModsList.Entry entry) {
+            return entry.getNarration().getString();
+        }
+        if (current instanceof NarrationSupplier supplier) {
+            String narrated = WidgetCompat.collectNarrationText(supplier);
+            if (narrated != null && !narrated.isEmpty()) {
+                return narrated;
+            }
+        }
+        if (current instanceof net.minecraft.client.gui.components.AbstractWidget widget) {
+            String msg = widget.getMessage().getString();
+            if (!msg.isEmpty()) {
+                return msg;
+            }
+        }
+        return null;
     }
 
     @Override

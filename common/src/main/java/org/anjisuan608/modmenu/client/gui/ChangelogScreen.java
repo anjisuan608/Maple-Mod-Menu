@@ -17,6 +17,7 @@ import net.minecraft.client.gui.layouts.HeaderAndFooterLayout;
 import net.minecraft.client.gui.layouts.LinearLayout;
 import net.minecraft.client.gui.screens.ConfirmLinkScreen;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.input.KeyEvent;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import org.jspecify.annotations.Nullable;
@@ -101,6 +102,21 @@ public class ChangelogScreen extends Screen {
         if (this.layout != null) {
             this.layout.arrangeElements();
         }
+    }
+
+    @Override
+    public boolean keyPressed(KeyEvent event) {
+        if (super.keyPressed(event)) {
+            return true;
+        }
+        if (WidgetCompat.isCopyShortcut(event)) {
+            String text = WidgetCompat.extractFocusedNarrationText(this);
+            if (text != null && !text.isEmpty()) {
+                this.minecraft.keyboardHandler.setClipboard(text);
+                return true;
+            }
+        }
+        return false;
     }
 
     @Override
