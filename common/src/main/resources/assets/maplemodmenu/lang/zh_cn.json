@@ -62,5 +62,8 @@
   "maplemodmenu.badge.library": "前置",
   "maplemodmenu.badge.minecraft": "Minecraft",
   "maplemodmenu.modded": "（%s个模组）",
-  "maplemodmenu.modded.one": "（1个模组）"
+  "maplemodmenu.modded.one": "（1个模组）",
+  "modmenu.nameTranslation.java": "Java",
+  "modmenu.descriptionTranslation.java": "Java 运行时环境。",
+  "modmenu.javaDistributionName": "运行中：%s"
 }

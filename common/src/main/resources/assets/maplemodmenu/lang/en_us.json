@@ -62,5 +62,8 @@
   "maplemodmenu.badge.library": "Library",
   "maplemodmenu.badge.minecraft": "Minecraft",
   "maplemodmenu.modded": " (%s mods)",
-  "maplemodmenu.modded.one": " (1 mod)"
+  "maplemodmenu.modded.one": " (1 mod)",
+  "modmenu.nameTranslation.java": "Java",
+  "modmenu.descriptionTranslation.java": "The Java runtime environment.",
+  "modmenu.javaDistributionName": "Running: %s"
 }

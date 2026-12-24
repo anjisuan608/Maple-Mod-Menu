@@ -34,6 +34,7 @@ import org.jspecify.annotations.Nullable;
  */
 public class FabricModDisplayInfo implements ModDisplayInfo {
     private static final int PREFERRED_ICON_SIZE = 64;
+    private static final String JAVA_ID = "java";
     private final ModContainer container;
     private final ModMetadata metadata;
 
@@ -66,6 +67,12 @@ public class FabricModDisplayInfo implements ModDisplayInfo {
 
     @Override
     public String version() {
+        if (id().equals(JAVA_ID)) {
+            String javaVersion = System.getProperty("java.version");
+            if (javaVersion != null && !javaVersion.isBlank()) {
+                return javaVersion;
+            }
+        }
         return metadata.getVersion().getFriendlyString();
     }
 
@@ -73,6 +80,10 @@ public class FabricModDisplayInfo implements ModDisplayInfo {
     public Component authors() {
         if (id().equals(Identifier.DEFAULT_NAMESPACE)) {
             return Component.literal("Mojang Studios");
+        }
+        if (id().equals(JAVA_ID)) {
+            String vendor = System.getProperty("java.vendor");
+            return (vendor == null || vendor.isBlank()) ? Component.empty() : Component.literal(vendor);
         }
         return joinPeople(metadata.getAuthors());
     }
@@ -95,6 +106,22 @@ public class FabricModDisplayInfo implements ModDisplayInfo {
 
     @Override
     public Component description() {
+        Component base = resolveBaseDescription();
+        if (id().equals(JAVA_ID)) {
+            String distName = metadata.getName();
+            if (distName == null || distName.isEmpty()) {
+                distName = id();
+            }
+            Component runningLine = Component.translatable("modmenu.javaDistributionName", distName);
+            if (base.getString().isEmpty()) {
+                return runningLine;
+            }
+            return base.copy().append("\n").append(runningLine);
+        }
+        return base;
+    }
+
+    private Component resolveBaseDescription() {
         if (id().equals(Identifier.DEFAULT_NAMESPACE) && (metadata.getDescription() == null || metadata.getDescription().isEmpty())) {
             return Component.empty();
         }
@@ -168,6 +195,9 @@ public class FabricModDisplayInfo implements ModDisplayInfo {
     public @Nullable URI displayUrl() {
         if (id().equals(Identifier.DEFAULT_NAMESPACE)) {
             return URI.create("https://minecraft.net");
+        }
+        if (id().equals(JAVA_ID)) {
+            return parseUri(System.getProperty("java.vendor.url"), "java.vendor.url");
         }
         ContactInformation contact = metadata.getContact();
         return contact.get("homepage")
