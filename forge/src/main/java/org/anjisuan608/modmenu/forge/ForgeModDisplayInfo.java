@@ -52,6 +52,9 @@ public class ForgeModDisplayInfo implements ModDisplayInfo {
 
     @Override
     public Component authors() {
+        if (id().equals(Identifier.DEFAULT_NAMESPACE)) {
+            return Component.literal("Mojang Studios");
+        }
         return modInfo.getConfig().<String>getConfigElement("authors")
                 .filter(s -> !s.isEmpty())
                 .map(Component::literal)

@@ -60,6 +60,7 @@
   "maplemodmenu.config.fabric.translateModDescriptions.tooltip": "跟随当前 Minecraft 语言显示已翻译的模组描述（modmenu.descriptionTranslation.*），关闭后始终显示默认描述。",
   "maplemodmenu.badge.client": "客户端",
   "maplemodmenu.badge.library": "前置",
+  "maplemodmenu.badge.minecraft": "Minecraft",
   "maplemodmenu.modded": "（%s个模组）",
   "maplemodmenu.modded.one": "（1个模组）"
 }

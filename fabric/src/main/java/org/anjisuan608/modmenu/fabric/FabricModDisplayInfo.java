@@ -71,6 +71,9 @@ public class FabricModDisplayInfo implements ModDisplayInfo {
 
     @Override
     public Component authors() {
+        if (id().equals(Identifier.DEFAULT_NAMESPACE)) {
+            return Component.literal("Mojang Studios");
+        }
         return joinPeople(metadata.getAuthors());
     }
 
@@ -219,10 +222,14 @@ public class FabricModDisplayInfo implements ModDisplayInfo {
     @Override
     public List<ModBadge> badges() {
         List<ModBadge> result = new ArrayList<>(2);
+        if (id().equals(Identifier.DEFAULT_NAMESPACE)) {
+            result.add(ModBadge.MINECRAFT);
+            return result;
+        }
         if (isLibrary()) {
             result.add(ModBadge.LIBRARY);
         }
-        if (metadata.getEnvironment() == ModEnvironment.CLIENT && !id().equals(Identifier.DEFAULT_NAMESPACE)) {
+        if (metadata.getEnvironment() == ModEnvironment.CLIENT) {
             result.add(ModBadge.CLIENT);
         }
         return result;

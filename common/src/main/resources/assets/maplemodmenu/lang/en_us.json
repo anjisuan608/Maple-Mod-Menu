@@ -60,6 +60,7 @@
   "maplemodmenu.config.fabric.translateModDescriptions.tooltip": "Use localized mod descriptions matching the current Minecraft language when available (modmenu.descriptionTranslation.*).",
   "maplemodmenu.badge.client": "Client",
   "maplemodmenu.badge.library": "Library",
+  "maplemodmenu.badge.minecraft": "Minecraft",
   "maplemodmenu.modded": " (%s mods)",
   "maplemodmenu.modded.one": " (1 mod)"
 }

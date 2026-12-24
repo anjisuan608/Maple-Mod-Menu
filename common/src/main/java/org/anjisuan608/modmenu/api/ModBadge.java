@@ -17,4 +17,10 @@ public record ModBadge(Component text, int outlineColor, int fillColor) {
             0xFF107454,
             0xFF093829
     );
+
+    public static final ModBadge MINECRAFT = new ModBadge(
+            Component.translatable("maplemodmenu.badge.minecraft"),
+            0xFF6F6C6A,
+            0xFF31302F
+    );
 }
