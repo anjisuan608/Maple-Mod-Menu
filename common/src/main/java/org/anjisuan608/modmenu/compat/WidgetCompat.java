@@ -136,6 +136,23 @@ public final class WidgetCompat {
         return event.button() == LEFT_MOUSE_BUTTON;
     }
 
+    public static @Nullable Screen createOptionsScreen(Minecraft minecraft, Screen parent) {
+        try {
+            Class<?> optionsScreenClass = Class.forName("net.minecraft.client.gui.screens.options.OptionsScreen");
+            Class<?> optionsClass = minecraft.options.getClass();
+            try {
+                return (Screen) optionsScreenClass.getConstructor(Screen.class, optionsClass)
+                        .newInstance(parent, minecraft.options);
+            } catch (NoSuchMethodException ignored) {
+                return (Screen) optionsScreenClass.getConstructor(Screen.class, optionsClass, boolean.class)
+                        .newInstance(parent, minecraft.options, minecraft.level != null);
+            }
+        } catch (Throwable t) {
+            MapleModMenu.LOGGER.error("Failed to create Minecraft OptionsScreen", t);
+            return null;
+        }
+    }
+
     private WidgetCompat() {}
 
     public static void setVisible(AbstractWidget widget, boolean visible) {

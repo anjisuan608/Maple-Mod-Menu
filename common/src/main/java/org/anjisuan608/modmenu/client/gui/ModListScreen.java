@@ -997,7 +997,11 @@ public class ModListScreen extends Screen {
 
             this.homepageButton.active = displayInfo.displayUrl() != null;
             this.issuesButton.active = displayInfo.issuesUrl() != null;
-            this.configScreenFactory = ModListScreen.this.platform.createConfigScreenFactory(displayInfo);
+            if (displayInfo.id().equals(Identifier.DEFAULT_NAMESPACE)) {
+                this.configScreenFactory = parent -> WidgetCompat.createOptionsScreen(ModListScreen.this.minecraft, parent);
+            } else {
+                this.configScreenFactory = ModListScreen.this.platform.createConfigScreenFactory(displayInfo);
+            }
             this.configButton.active = this.configScreenFactory != null;
 
             if (containsText(displayInfo.description()) && !displayInfo.description().getString().equals("MISSING DESCRIPTION")) {
