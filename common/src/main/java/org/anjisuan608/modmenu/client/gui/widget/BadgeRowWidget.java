@@ -4,8 +4,11 @@ import java.util.List;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractWidget;
+import net.minecraft.client.gui.narration.NarratedElementType;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
+import net.minecraft.client.sounds.SoundManager;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
 import org.anjisuan608.modmenu.api.ModBadge;
 import org.anjisuan608.modmenu.compat.RenderCompat;
 
@@ -17,6 +20,7 @@ public class BadgeRowWidget extends AbstractWidget {
     private static final int PADDING_X = 4;
     private static final int BADGE_HEIGHT = 11;
     private static final int BADGE_GAP = 4;
+    private static final int FOCUS_PADDING = 2;
 
     private final Font font;
     private List<ModBadge> badges = List.of();
@@ -28,7 +32,22 @@ public class BadgeRowWidget extends AbstractWidget {
 
     public void setBadges(List<ModBadge> badges) {
         this.badges = badges == null ? List.of() : badges;
-        this.setHeight(this.badges.isEmpty() ? 0 : BADGE_HEIGHT + 2);
+        this.setHeight(this.badges.isEmpty() ? 0 : BADGE_HEIGHT + FOCUS_PADDING * 2);
+        this.setMessage(buildNarrationMessage(this.badges));
+    }
+
+    private static Component buildNarrationMessage(List<ModBadge> badges) {
+        if (badges.isEmpty()) {
+            return Component.empty();
+        }
+        MutableComponent message = Component.empty();
+        for (int i = 0; i < badges.size(); i++) {
+            if (i > 0) {
+                message.append(Component.literal(", "));
+            }
+            message.append(badges.get(i).text());
+        }
+        return message;
     }
 
     // MC 26.4+
@@ -55,8 +74,9 @@ public class BadgeRowWidget extends AbstractWidget {
             }
         }
 
-        int x = this.getX() + (this.getWidth() - totalWidth) / 2;
-        int y = this.getY() + 1;
+        int startX = this.getX() + (this.getWidth() - totalWidth) / 2;
+        int x = startX;
+        int y = this.getY() + FOCUS_PADDING;
 
         for (ModBadge badge : badges) {
             int textWidth = font.width(badge.text());
@@ -69,19 +89,37 @@ public class BadgeRowWidget extends AbstractWidget {
             graphics.text(font, badge.text(), x + PADDING_X, y + 2, 0xFFE8E8E8);
             x += pillWidth + BADGE_GAP;
         }
+
+        if (this.isFocused()) {
+            int left = this.getX();
+            int top = this.getY();
+            int right = this.getRight();
+            int bottom = this.getBottom();
+            RenderCompat.fill(graphics, left, top, right, top + 1, 0xFFFFFFFF);
+            RenderCompat.fill(graphics, left, bottom - 1, right, bottom, 0xFFFFFFFF);
+            RenderCompat.fill(graphics, left, top, left + 1, bottom, 0xFFFFFFFF);
+            RenderCompat.fill(graphics, right - 1, top, right, bottom, 0xFFFFFFFF);
+        }
     }
 
     @Override
-    protected void updateWidgetNarration(NarrationElementOutput output) {}
+    protected void updateWidgetNarration(NarrationElementOutput output) {
+        if (!badges.isEmpty()) {
+            output.add(NarratedElementType.TITLE, this.getMessage());
+        }
+    }
+
+    @Override
+    public void playDownSound(SoundManager soundManager) {}
 
     @Override
     public boolean isActive() {
-        return false;
+        return !badges.isEmpty();
     }
 
     @Override
     public boolean shouldTakeFocusAfterInteraction() {
-        return false;
+        return !badges.isEmpty();
     }
 
     @Override
