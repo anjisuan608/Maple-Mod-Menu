@@ -23,6 +23,7 @@ import org.jspecify.annotations.Nullable;
 public class ForgeConfigScreen extends Screen {
     public record ConfigValues(
             boolean pinUpdatesToTop,
+            boolean rememberSearchQuery,
             boolean useLogoAsIconFallback,
             int maxLogoFileSizeBytes,
             int maxLogoDimension,
@@ -43,6 +44,7 @@ public class ForgeConfigScreen extends Screen {
     private final SaveCallback saveCallback;
 
     private boolean pinUpdatesToTop;
+    private boolean rememberSearchQuery;
     private boolean useLogoAsIconFallback;
     private boolean requireSquareLogo;
     private String maxLogoFileSizeText;
@@ -58,6 +60,7 @@ public class ForgeConfigScreen extends Screen {
         this.saveCallback = saveCallback;
 
         this.pinUpdatesToTop = ForgeConfigManager.pinUpdatesToTop();
+        this.rememberSearchQuery = ForgeConfigManager.rememberSearchQuery();
         this.useLogoAsIconFallback = ForgeConfigManager.useLogoAsIconFallback();
         this.requireSquareLogo = ForgeConfigManager.requireSquareLogo();
         this.maxLogoFileSizeText = Integer.toString(ForgeConfigManager.maxLogoFileSizeBytes());
@@ -86,6 +89,14 @@ public class ForgeConfigScreen extends Screen {
                 this.pinUpdatesToTop,
                 Tooltip.create(Component.translatable("maplemodmenu.config.pinUpdatesToTop.tooltip")),
                 (_, val) -> this.pinUpdatesToTop = val));
+
+        rows.addChild(label("maplemodmenu.config.rememberSearchQuery"));
+        rows.addChild(CycleButtonCompat.createOnOffButton(
+                0, 0, CONTROL_WIDTH, ROW_HEIGHT,
+                Component.translatable("maplemodmenu.config.rememberSearchQuery"),
+                this.rememberSearchQuery,
+                Tooltip.create(Component.translatable("maplemodmenu.config.rememberSearchQuery.tooltip")),
+                (_, val) -> this.rememberSearchQuery = val));
 
         rows.addChild(label("maplemodmenu.config.useLogoAsIconFallback"));
         rows.addChild(CycleButtonCompat.createOnOffButton(
@@ -186,6 +197,7 @@ public class ForgeConfigScreen extends Screen {
 
         this.saveCallback.save(new ConfigValues(
                 this.pinUpdatesToTop,
+                this.rememberSearchQuery,
                 this.useLogoAsIconFallback,
                 maxBytes,
                 maxDim,

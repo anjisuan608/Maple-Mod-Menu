@@ -98,6 +98,11 @@ public class ForgeModListPlatform implements ModListPlatform {
     }
 
     @Override
+    public boolean shouldRememberSearchQuery() {
+        return ForgeConfigManager.rememberSearchQuery();
+    }
+
+    @Override
     public TextureCompat.@Nullable LoadedImage loadFallbackIcon(
             TextureManager textureManager,
             ResourceManager resourceManager,

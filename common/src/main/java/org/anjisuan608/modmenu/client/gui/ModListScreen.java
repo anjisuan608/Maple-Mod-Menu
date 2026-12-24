@@ -89,6 +89,7 @@ public class ModListScreen extends Screen {
     public static final int INFO_PANEL_FRAME_PADDING = 2;
     public static final int ICON_SIZE = 24;
     public static final int BANNER_HEIGHT = 50;
+    private static String lastSearchQuery = "";
 
     private final @Nullable Screen lastScreen;
     private final ImmutableList<ModDisplayInfo> mods;
@@ -181,9 +182,17 @@ public class ModListScreen extends Screen {
             }
         });
         this.search.setHint(Component.translatable("neoforge.screen.mods.search").withStyle(ChatFormatting.GRAY));
+        if (this.platform.shouldRememberSearchQuery()) {
+            this.search.setValue(lastSearchQuery);
+        } else {
+            lastSearchQuery = "";
+        }
         this.search.setFocused(false);
         this.search.setCanLoseFocus(true);
-        this.search.setResponder(_ -> this.updateModsList());
+        this.search.setResponder(value -> {
+            lastSearchQuery = this.platform.shouldRememberSearchQuery() ? value : "";
+            this.updateModsList();
+        });
 
         this.fixedSidebarLayout.addChild(CycleButtonCompat.createCycleButton(
                 0, 0, SIDEBAR_SORT_BUTTON_WIDTH, SIDEBAR_CONTROLS_HEIGHT,
@@ -289,6 +298,9 @@ public class ModListScreen extends Screen {
     public void reloadEntries() {
         if (this.displayList == null || this.minecraft == null) {
             return;
+        }
+        if (!this.platform.shouldRememberSearchQuery()) {
+            lastSearchQuery = "";
         }
         this.clearEntries();
         for (ModDisplayInfo mod : this.mods) {

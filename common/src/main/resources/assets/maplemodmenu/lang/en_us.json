@@ -27,6 +27,8 @@
   "maplemodmenu.config.title": "Maple Mod Menu Config",
   "maplemodmenu.config.pinUpdatesToTop": "Pin Updates to Top",
   "maplemodmenu.config.pinUpdatesToTop.tooltip": "Show mods with available updates at the top of the list with a dark green background, including hidden library/built-in mods and parent groups when a child has an update.",
+  "maplemodmenu.config.rememberSearchQuery": "Remember Search Query",
+  "maplemodmenu.config.rememberSearchQuery.tooltip": "Keep the last search box query in memory when reopening the mod list (cleared when the game restarts).",
   "maplemodmenu.config.useLogoAsIconFallback": "Use logoFile as Icon",
   "maplemodmenu.config.useLogoAsIconFallback.tooltip": "Use a mod's logoFile as its mod list icon when iconFile is missing and the image meets the limits below.",
   "maplemodmenu.config.maxLogoFileSizeBytes": "Max Logo File Size (bytes)",

@@ -27,6 +27,7 @@ public class FabricConfigScreen extends Screen {
     private final @Nullable Screen lastScreen;
     private final FabricConfigManager config;
     private boolean pinUpdatesToTop;
+    private boolean rememberSearchQuery;
     private boolean useIconAsBannerFallback;
     private boolean showLibraries;
     private boolean showBuiltinMods;
@@ -47,6 +48,7 @@ public class FabricConfigScreen extends Screen {
         this.lastScreen = lastScreen;
         this.config = config;
         this.pinUpdatesToTop = config.pinUpdatesToTop();
+        this.rememberSearchQuery = config.rememberSearchQuery();
         this.useIconAsBannerFallback = config.useIconAsBannerFallback();
         this.showLibraries = config.showLibraries();
         this.showBuiltinMods = config.showBuiltinMods();
@@ -74,6 +76,10 @@ public class FabricConfigScreen extends Screen {
         rows.addChild(label("maplemodmenu.config.pinUpdatesToTop"));
         rows.addChild(toggle("maplemodmenu.config.pinUpdatesToTop", this.pinUpdatesToTop,
                 (_, val) -> this.pinUpdatesToTop = val));
+
+        rows.addChild(label("maplemodmenu.config.rememberSearchQuery"));
+        rows.addChild(toggle("maplemodmenu.config.rememberSearchQuery", this.rememberSearchQuery,
+                (_, val) -> this.rememberSearchQuery = val));
 
         rows.addChild(label("maplemodmenu.config.fabric.useIconAsBannerFallback"));
         rows.addChild(toggle("maplemodmenu.config.fabric.useIconAsBannerFallback", this.useIconAsBannerFallback,
@@ -158,6 +164,7 @@ public class FabricConfigScreen extends Screen {
                         || this.config.checkAlphaUpdates() != this.checkAlphaUpdates;
 
         this.config.setPinUpdatesToTop(this.pinUpdatesToTop);
+        this.config.setRememberSearchQuery(this.rememberSearchQuery);
         this.config.setUseIconAsBannerFallback(this.useIconAsBannerFallback);
         this.config.setShowLibraries(this.showLibraries);
         this.config.setShowBuiltinMods(this.showBuiltinMods);

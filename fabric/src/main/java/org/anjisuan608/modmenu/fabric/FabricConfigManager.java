@@ -27,6 +27,7 @@ public final class FabricConfigManager {
 
     public static final class Data {
         public boolean pinUpdatesToTop = false;
+        public boolean rememberSearchQuery = true;
         public boolean useIconAsBannerFallback = true;
         public boolean enableUpdateChecks = true;
         public boolean checkBetaUpdates = false;
@@ -99,6 +100,15 @@ public final class FabricConfigManager {
 
     public void setPinUpdatesToTop(boolean pinUpdatesToTop) {
         this.data.pinUpdatesToTop = pinUpdatesToTop;
+        save();
+    }
+
+    public boolean rememberSearchQuery() {
+        return data.rememberSearchQuery;
+    }
+
+    public void setRememberSearchQuery(boolean rememberSearchQuery) {
+        this.data.rememberSearchQuery = rememberSearchQuery;
         save();
     }
 

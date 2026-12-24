@@ -48,6 +48,13 @@ public interface ModListPlatform {
     }
 
     /**
+     * Whether the last search box query should be remembered in memory until the game restarts.
+     */
+    default boolean shouldRememberSearchQuery() {
+        return true;
+    }
+
+    /**
      * Optional platform-specific fallback icon loader invoked when {@link ModDisplayInfo#icon()} is {@code null}.
      * Used exclusively by the Forge module for compliant {@code logoFile} fallback.
      */
