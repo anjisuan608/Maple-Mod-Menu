@@ -22,6 +22,7 @@ import org.jspecify.annotations.Nullable;
  */
 public class ForgeConfigScreen extends Screen {
     public record ConfigValues(
+            boolean pinUpdatesToTop,
             boolean useLogoAsIconFallback,
             int maxLogoFileSizeBytes,
             int maxLogoDimension,
@@ -41,6 +42,7 @@ public class ForgeConfigScreen extends Screen {
     private final @Nullable Screen lastScreen;
     private final SaveCallback saveCallback;
 
+    private boolean pinUpdatesToTop;
     private boolean useLogoAsIconFallback;
     private boolean requireSquareLogo;
     private String maxLogoFileSizeText;
@@ -55,6 +57,7 @@ public class ForgeConfigScreen extends Screen {
         this.lastScreen = lastScreen;
         this.saveCallback = saveCallback;
 
+        this.pinUpdatesToTop = ForgeConfigManager.pinUpdatesToTop();
         this.useLogoAsIconFallback = ForgeConfigManager.useLogoAsIconFallback();
         this.requireSquareLogo = ForgeConfigManager.requireSquareLogo();
         this.maxLogoFileSizeText = Integer.toString(ForgeConfigManager.maxLogoFileSizeBytes());
@@ -75,6 +78,14 @@ public class ForgeConfigScreen extends Screen {
         GridLayout grid = new GridLayout().columnSpacing(10).rowSpacing(8);
         GridLayout.RowHelper rows = grid.createRowHelper(2);
         grid.defaultCellSetting().alignVerticallyMiddle();
+
+        rows.addChild(label("maplemodmenu.config.pinUpdatesToTop"));
+        rows.addChild(CycleButtonCompat.createOnOffButton(
+                0, 0, CONTROL_WIDTH, ROW_HEIGHT,
+                Component.translatable("maplemodmenu.config.pinUpdatesToTop"),
+                this.pinUpdatesToTop,
+                Tooltip.create(Component.translatable("maplemodmenu.config.pinUpdatesToTop.tooltip")),
+                (_, val) -> this.pinUpdatesToTop = val));
 
         rows.addChild(label("maplemodmenu.config.useLogoAsIconFallback"));
         rows.addChild(CycleButtonCompat.createOnOffButton(
@@ -174,6 +185,7 @@ public class ForgeConfigScreen extends Screen {
         }
 
         this.saveCallback.save(new ConfigValues(
+                this.pinUpdatesToTop,
                 this.useLogoAsIconFallback,
                 maxBytes,
                 maxDim,

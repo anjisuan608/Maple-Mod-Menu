@@ -26,6 +26,7 @@ public final class FabricConfigManager {
     private Data data = new Data();
 
     public static final class Data {
+        public boolean pinUpdatesToTop = false;
         public boolean useIconAsBannerFallback = true;
         public boolean enableUpdateChecks = true;
         public boolean checkBetaUpdates = false;
@@ -90,6 +91,15 @@ public final class FabricConfigManager {
         } catch (IOException e) {
             MapleModMenu.LOGGER.warn("Failed to save Fabric config {}", path, e);
         }
+    }
+
+    public boolean pinUpdatesToTop() {
+        return data.pinUpdatesToTop;
+    }
+
+    public void setPinUpdatesToTop(boolean pinUpdatesToTop) {
+        this.data.pinUpdatesToTop = pinUpdatesToTop;
+        save();
     }
 
     public boolean useIconAsBannerFallback() {

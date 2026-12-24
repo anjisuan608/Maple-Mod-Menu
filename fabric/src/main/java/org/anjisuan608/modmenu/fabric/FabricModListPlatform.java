@@ -108,6 +108,11 @@ public class FabricModListPlatform implements ModListPlatform {
         return FabricConfigManager.get().showBuiltinMods();
     }
 
+    @Override
+    public boolean shouldPinUpdatesToTop() {
+        return FabricConfigManager.get().pinUpdatesToTop();
+    }
+
     /**
      * Computes the mod count displayed on the bottom-left of {@code TitleScreen}
      * according to {@code countLibraries}, {@code countChildren}, and {@code countHiddenMods}.

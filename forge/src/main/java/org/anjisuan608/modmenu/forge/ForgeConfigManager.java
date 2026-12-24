@@ -11,6 +11,7 @@ import org.jspecify.annotations.Nullable;
  * Contains Forge-exclusive {@code iconFile} / {@code logoFile} fallback settings.
  */
 public final class ForgeConfigManager {
+    public static final boolean DEFAULT_PIN_UPDATES_TO_TOP = false;
     public static final boolean DEFAULT_USE_LOGO_AS_ICON_FALLBACK = true;
     public static final int DEFAULT_MAX_LOGO_FILE_SIZE_BYTES = 262_144; // 256 KiB
     public static final int DEFAULT_MAX_LOGO_DIMENSION = 512;
@@ -19,6 +20,7 @@ public final class ForgeConfigManager {
 
     public static final ForgeConfigSpec SPEC;
 
+    private static final ForgeConfigSpec.BooleanValue PIN_UPDATES_TO_TOP;
     private static final ForgeConfigSpec.BooleanValue USE_LOGO_AS_ICON_FALLBACK;
     private static final ForgeConfigSpec.IntValue MAX_LOGO_FILE_SIZE_BYTES;
     private static final ForgeConfigSpec.IntValue MAX_LOGO_DIMENSION;
@@ -27,6 +29,14 @@ public final class ForgeConfigManager {
 
     static {
         ForgeConfigSpec.Builder builder = new ForgeConfigSpec.Builder();
+
+        builder.push("general");
+
+        PIN_UPDATES_TO_TOP = builder
+                .comment("Show mods with available updates at the top of the mod list with a dark green background.")
+                .define("pinUpdatesToTop", DEFAULT_PIN_UPDATES_TO_TOP);
+
+        builder.pop();
 
         builder.push("iconFallback");
 
@@ -63,6 +73,7 @@ public final class ForgeConfigManager {
 
     public static Screen createConfigScreen(@Nullable Screen parent) {
         return new ForgeConfigScreen(parent, values -> {
+            PIN_UPDATES_TO_TOP.set(values.pinUpdatesToTop());
             USE_LOGO_AS_ICON_FALLBACK.set(values.useLogoAsIconFallback());
             MAX_LOGO_FILE_SIZE_BYTES.set(values.maxLogoFileSizeBytes());
             MAX_LOGO_DIMENSION.set(values.maxLogoDimension());
@@ -70,6 +81,10 @@ public final class ForgeConfigManager {
             MAX_LOGO_ASPECT_RATIO.set(values.maxLogoAspectRatio());
             SPEC.save();
         });
+    }
+
+    public static boolean pinUpdatesToTop() {
+        return SPEC.isLoaded() ? PIN_UPDATES_TO_TOP.get() : DEFAULT_PIN_UPDATES_TO_TOP;
     }
 
     public static boolean useLogoAsIconFallback() {

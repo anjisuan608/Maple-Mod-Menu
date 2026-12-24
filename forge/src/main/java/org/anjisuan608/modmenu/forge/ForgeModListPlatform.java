@@ -93,6 +93,11 @@ public class ForgeModListPlatform implements ModListPlatform {
     }
 
     @Override
+    public boolean shouldPinUpdatesToTop() {
+        return ForgeConfigManager.pinUpdatesToTop();
+    }
+
+    @Override
     public TextureCompat.@Nullable LoadedImage loadFallbackIcon(
             TextureManager textureManager,
             ResourceManager resourceManager,

@@ -25,6 +25,8 @@
   "neoforge.screen.mods.changelog.entry": "%s: %s",
   "maplemodmenu.button.mods": "模組",
   "maplemodmenu.config.title": "楓糖模組選單設定",
+  "maplemodmenu.config.pinUpdatesToTop": "更新可用模組置頂",
+  "maplemodmenu.config.pinUpdatesToTop.tooltip": "將有可用更新的模組以墨綠底色置頂顯示（各組內仍按目前排序規則排列），包括被隱藏的前置/內建模組，以及包含更新子模組的父模組整組。",
   "maplemodmenu.config.useLogoAsIconFallback": "使用 logoFile 作為圖示",
   "maplemodmenu.config.useLogoAsIconFallback.tooltip": "當模組元數據缺少 iconFile 時，使用符合尺寸及檔案大小規範的 logoFile 作為清單圖示。",
   "maplemodmenu.config.maxLogoFileSizeBytes": "最大圖示檔案大小（位元組）",

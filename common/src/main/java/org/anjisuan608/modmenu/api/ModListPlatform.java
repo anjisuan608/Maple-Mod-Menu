@@ -41,6 +41,13 @@ public interface ModListPlatform {
     }
 
     /**
+     * Whether mods with available updates should be pinned to the top of the mod list.
+     */
+    default boolean shouldPinUpdatesToTop() {
+        return false;
+    }
+
+    /**
      * Optional platform-specific fallback icon loader invoked when {@link ModDisplayInfo#icon()} is {@code null}.
      * Used exclusively by the Forge module for compliant {@code logoFile} fallback.
      */

@@ -304,6 +304,65 @@ public class ModListScreen extends Screen {
         this.updateModsList(null, Double.NaN);
     }
 
+    private boolean hasOwnUpdate(ModsList.Entry entry) {
+        return entry.checkResult != null
+                && entry.checkResult.shouldDrawIndicator()
+                && this.platform.isVersionCheckEnabled();
+    }
+
+    private boolean groupHasUpdate(ModsList.Entry root) {
+        if (hasOwnUpdate(root)) {
+            return true;
+        }
+        List<ModsList.Entry> kids = this.childrenByParent.get(root.displayInfo.id());
+        if (kids != null) {
+            for (ModsList.Entry kid : kids) {
+                if (hasOwnUpdate(kid)) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    private void appendRootGroup(
+            ModsList.Entry root,
+            boolean groupUpdated,
+            List<ModsList.Entry> visible,
+            boolean showLibraries,
+            boolean showBuiltinMods
+    ) {
+        root.renderAsChild = false;
+        root.isLastChild = false;
+        root.renderAsUpdatePinned = groupUpdated;
+        visible.add(root);
+
+        List<ModsList.Entry> kids = this.childrenByParent.get(root.displayInfo.id());
+        if (kids != null && !kids.isEmpty() && this.expandedParents.contains(root.displayInfo.id())) {
+            ArrayList<ModsList.Entry> visibleKids = new ArrayList<>();
+            for (ModsList.Entry kid : kids) {
+                boolean keepHiddenBecauseUpdated = groupUpdated && hasOwnUpdate(kid);
+                if (!keepHiddenBecauseUpdated) {
+                    if (!showLibraries && kid.displayInfo.isLibrary()) {
+                        continue;
+                    }
+                    if (!showBuiltinMods && kid.displayInfo.isBuiltin()) {
+                        continue;
+                    }
+                }
+                visibleKids.add(kid);
+            }
+            this.currentSort.sort(visibleKids);
+            for (int i = 0; i < visibleKids.size(); i++) {
+                ModsList.Entry kid = visibleKids.get(i);
+                kid.renderAsChild = true;
+                kid.isLastChild = (i == visibleKids.size() - 1);
+                kid.renderAsUpdatePinned = groupUpdated;
+                visible.add(kid);
+            }
+        }
+    }
+
     private void updateModsList(@Nullable String anchorModId, double anchorOffset) {
         if (this.displayList == null) {
             return;
@@ -318,6 +377,7 @@ public class ModListScreen extends Screen {
 
         final boolean showLibraries = this.platform.shouldShowLibraries();
         final boolean showBuiltinMods = this.platform.shouldShowBuiltinMods();
+        final boolean pinUpdatesToTop = this.platform.shouldPinUpdatesToTop();
         final String filter = this.search == null ? "" : this.search.getValue().toLowerCase(Locale.ROOT).trim();
         final ArrayList<ModsList.Entry> visible = new ArrayList<>();
 
@@ -325,62 +385,62 @@ public class ModListScreen extends Screen {
             // Search across all visible mods (including children of collapsed parents)
             ArrayList<ModsList.Entry> matches = new ArrayList<>(this.allEntries);
             this.currentSort.sort(matches);
+            ArrayList<ModsList.Entry> updatedMatches = new ArrayList<>();
+            ArrayList<ModsList.Entry> normalMatches = new ArrayList<>();
             for (ModsList.Entry entry : matches) {
-                if (!showLibraries && entry.displayInfo.isLibrary()) {
-                    continue;
-                }
-                if (!showBuiltinMods && entry.displayInfo.isBuiltin()) {
-                    continue;
-                }
-                String name = entry.displayInfo.displayName().getString().toLowerCase(Locale.ROOT);
-                String id = entry.displayInfo.id().toLowerCase(Locale.ROOT);
-                if (name.contains(filter) || id.contains(filter)) {
-                    entry.renderAsChild = false;
-                    entry.isLastChild = false;
-                    visible.add(entry);
-                }
-            }
-        } else {
-            // Hierarchical display with parent/child folding
-            ArrayList<ModsList.Entry> roots = new ArrayList<>();
-            for (ModsList.Entry entry : this.allEntries) {
-                if (!entry.isChild) {
+                boolean hasUpdate = hasOwnUpdate(entry);
+                boolean pinned = pinUpdatesToTop && hasUpdate;
+                if (!pinned) {
                     if (!showLibraries && entry.displayInfo.isLibrary()) {
                         continue;
                     }
                     if (!showBuiltinMods && entry.displayInfo.isBuiltin()) {
                         continue;
                     }
-                    roots.add(entry);
+                }
+                String name = entry.displayInfo.displayName().getString().toLowerCase(Locale.ROOT);
+                String id = entry.displayInfo.id().toLowerCase(Locale.ROOT);
+                if (name.contains(filter) || id.contains(filter)) {
+                    entry.renderAsChild = false;
+                    entry.isLastChild = false;
+                    entry.renderAsUpdatePinned = pinned;
+                    if (pinned) {
+                        updatedMatches.add(entry);
+                    } else {
+                        normalMatches.add(entry);
+                    }
                 }
             }
-            this.currentSort.sort(roots);
-
-            for (ModsList.Entry root : roots) {
-                root.renderAsChild = false;
-                root.isLastChild = false;
-                visible.add(root);
-
-                List<ModsList.Entry> kids = this.childrenByParent.get(root.displayInfo.id());
-                if (kids != null && !kids.isEmpty() && this.expandedParents.contains(root.displayInfo.id())) {
-                    ArrayList<ModsList.Entry> visibleKids = new ArrayList<>();
-                    for (ModsList.Entry kid : kids) {
-                        if (!showLibraries && kid.displayInfo.isLibrary()) {
+            visible.addAll(updatedMatches);
+            visible.addAll(normalMatches);
+        } else {
+            // Hierarchical display with parent/child folding
+            ArrayList<ModsList.Entry> updatedRoots = new ArrayList<>();
+            ArrayList<ModsList.Entry> normalRoots = new ArrayList<>();
+            for (ModsList.Entry entry : this.allEntries) {
+                if (!entry.isChild) {
+                    boolean groupUpdated = pinUpdatesToTop && groupHasUpdate(entry);
+                    if (!groupUpdated) {
+                        if (!showLibraries && entry.displayInfo.isLibrary()) {
                             continue;
                         }
-                        if (!showBuiltinMods && kid.displayInfo.isBuiltin()) {
+                        if (!showBuiltinMods && entry.displayInfo.isBuiltin()) {
                             continue;
                         }
-                        visibleKids.add(kid);
-                    }
-                    this.currentSort.sort(visibleKids);
-                    for (int i = 0; i < visibleKids.size(); i++) {
-                        ModsList.Entry kid = visibleKids.get(i);
-                        kid.renderAsChild = true;
-                        kid.isLastChild = (i == visibleKids.size() - 1);
-                        visible.add(kid);
+                        normalRoots.add(entry);
+                    } else {
+                        updatedRoots.add(entry);
                     }
                 }
+            }
+            this.currentSort.sort(updatedRoots);
+            this.currentSort.sort(normalRoots);
+
+            for (ModsList.Entry root : updatedRoots) {
+                appendRootGroup(root, true, visible, showLibraries, showBuiltinMods);
+            }
+            for (ModsList.Entry root : normalRoots) {
+                appendRootGroup(root, false, visible, showLibraries, showBuiltinMods);
             }
         }
 
@@ -536,12 +596,14 @@ public class ModListScreen extends Screen {
             private static final Identifier UPDATE_INDICATOR_ICON = Identifier.fromNamespaceAndPath(MapleModMenu.MOD_ID, "update_indicator");
             private static final int CHILD_INDENT = 10;
             private static final int TREE_LINE_COLOR = 0xFF6E6E6E;
+            private static final int UPDATE_PINNED_BG_COLOR = 0x66093829;
             final @Nullable VersionCheckInfo checkResult;
             final ModDisplayInfo displayInfo;
             final TextureCompat.@Nullable LoadedImage iconData;
             boolean isChild = false;
             boolean renderAsChild = false;
             boolean isLastChild = false;
+            boolean renderAsUpdatePinned = false;
             int childCount = 0;
 
             Entry(@Nullable VersionCheckInfo checkResult, ModDisplayInfo displayInfo) {
@@ -620,6 +682,10 @@ public class ModListScreen extends Screen {
                 int rowTop = top - 2;
                 int rowBottom = top + ICON_SIZE + 2;
                 int midY = this.getContentYMiddle();
+
+                if (this.renderAsUpdatePinned) {
+                    RenderCompat.fill(graphics, left - 2, rowTop, this.getContentRight() + 2, rowBottom, UPDATE_PINNED_BG_COLOR);
+                }
 
                 if (this.renderAsChild) {
                     int lineX = left + 3;
