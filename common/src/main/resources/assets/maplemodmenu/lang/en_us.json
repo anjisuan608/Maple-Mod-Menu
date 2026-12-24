@@ -61,6 +61,8 @@
   "maplemodmenu.badge.client": "Client",
   "maplemodmenu.badge.library": "Library",
   "maplemodmenu.badge.minecraft": "Minecraft",
+  "maplemodmenu.badge.loader": "Loader",
+  "maplemodmenu.badge.jvm": "JVM",
   "maplemodmenu.modded": " (%s mods)",
   "maplemodmenu.modded.one": " (1 mod)",
   "modmenu.nameTranslation.java": "Java",

@@ -256,6 +256,14 @@ public class FabricModDisplayInfo implements ModDisplayInfo {
             result.add(ModBadge.MINECRAFT);
             return result;
         }
+        if (id().equals(JAVA_ID)) {
+            result.add(ModBadge.JVM);
+            return result;
+        }
+        if (id().equals("fabricloader") || id().equals("quilt_loader")) {
+            result.add(ModBadge.LOADER);
+            return result;
+        }
         if (isLibrary()) {
             result.add(ModBadge.LIBRARY);
         }

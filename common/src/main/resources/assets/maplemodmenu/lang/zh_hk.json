@@ -61,6 +61,8 @@
   "maplemodmenu.badge.client": "用戶端",
   "maplemodmenu.badge.library": "前置",
   "maplemodmenu.badge.minecraft": "Minecraft",
+  "maplemodmenu.badge.loader": "加載器",
+  "maplemodmenu.badge.jvm": "JVM",
   "maplemodmenu.modded": "（%s 個模組）",
   "maplemodmenu.modded.one": "（1 個模組）",
   "modmenu.nameTranslation.java": "Java",

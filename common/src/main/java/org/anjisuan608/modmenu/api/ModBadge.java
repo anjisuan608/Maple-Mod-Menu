@@ -23,4 +23,16 @@ public record ModBadge(Component text, int outlineColor, int fillColor) {
             0xFF6F6C6A,
             0xFF31302F
     );
+
+    public static final ModBadge LOADER = new ModBadge(
+            Component.translatable("maplemodmenu.badge.loader"),
+            0xFF6F6C6A,
+            0xFF31302F
+    );
+
+    public static final ModBadge JVM = new ModBadge(
+            Component.translatable("maplemodmenu.badge.jvm"),
+            0xFFB85C8A,
+            0xFF4A1D33
+    );
 }
