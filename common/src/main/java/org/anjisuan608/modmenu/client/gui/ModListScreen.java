@@ -170,7 +170,16 @@ public class ModListScreen extends Screen {
                 SIDEBAR_CONTROLS_WIDTH - SIDEBAR_SORT_BUTTON_WIDTH - 4,
                 SIDEBAR_CONTROLS_HEIGHT,
                 Component.translatable("neoforge.screen.mods.search")
-        ));
+        ) {
+            @Override
+            public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
+                if (WidgetCompat.isRightMouse(event) && this.isMouseOver(event.x(), event.y()) && !this.getValue().isEmpty()) {
+                    this.setValue("");
+                    return true;
+                }
+                return super.mouseClicked(event, doubleClick);
+            }
+        });
         this.search.setHint(Component.translatable("neoforge.screen.mods.search").withStyle(ChatFormatting.GRAY));
         this.search.setFocused(false);
         this.search.setCanLoseFocus(true);

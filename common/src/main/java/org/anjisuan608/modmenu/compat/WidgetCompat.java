@@ -47,7 +47,9 @@ public final class WidgetCompat {
     private static final @Nullable Method LOGO_EXTRACT_3;
     private static final @Nullable Method LOGO_EXTRACT_4;
     private static final @Nullable MethodHandle MOUSE_IS_LEFT;
+    private static final @Nullable MethodHandle MOUSE_IS_RIGHT;
     private static final int LEFT_MOUSE_BUTTON;
+    private static final int RIGHT_MOUSE_BUTTON;
     private static final @Nullable MethodHandle KEY_SHORTCUT;
     private static final int KEY_F;
     private static final @Nullable Object NARRATION_TRIGGER_SYSTEM;
@@ -132,13 +134,24 @@ public final class WidgetCompat {
         }
         MOUSE_IS_LEFT = mouseIsLeft;
 
+        MethodHandle mouseIsRight = null;
+        try {
+            Method m = MouseButtonEvent.class.getMethod("isRightMouse");
+            mouseIsRight = MethodHandles.lookup().unreflect(m);
+        } catch (Throwable ignored) {
+        }
+        MOUSE_IS_RIGHT = mouseIsRight;
+
         int leftButton = 0;
+        int rightButton = 1;
         try {
             Class<?> inputConstants = Class.forName("com.mojang.blaze3d.platform.InputConstants");
             leftButton = inputConstants.getField("MOUSE_BUTTON_LEFT").getInt(null);
+            rightButton = inputConstants.getField("MOUSE_BUTTON_RIGHT").getInt(null);
         } catch (Throwable ignored) {
         }
         LEFT_MOUSE_BUTTON = leftButton;
+        RIGHT_MOUSE_BUTTON = rightButton;
 
         MethodHandle keyShortcut = null;
         try {
@@ -287,6 +300,16 @@ public final class WidgetCompat {
             }
         }
         return event.button() == LEFT_MOUSE_BUTTON;
+    }
+
+    public static boolean isRightMouse(MouseButtonEvent event) {
+        if (MOUSE_IS_RIGHT != null) {
+            try {
+                return (boolean) MOUSE_IS_RIGHT.invoke(event);
+            } catch (Throwable ignored) {
+            }
+        }
+        return event.button() == RIGHT_MOUSE_BUTTON;
     }
 
     public static @Nullable Screen createOptionsScreen(Minecraft minecraft, Screen parent) {
