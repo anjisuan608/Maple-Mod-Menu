@@ -34,6 +34,13 @@ public interface ModListPlatform {
     }
 
     /**
+     * Whether built-in / virtual mods (e.g. Java, Minecraft, Fabric Loader, Quilt Loader) should be visible in the list.
+     */
+    default boolean shouldShowBuiltinMods() {
+        return true;
+    }
+
+    /**
      * Optional platform-specific fallback icon loader invoked when {@link ModDisplayInfo#icon()} is {@code null}.
      * Used exclusively by the Forge module for compliant {@code logoFile} fallback.
      */

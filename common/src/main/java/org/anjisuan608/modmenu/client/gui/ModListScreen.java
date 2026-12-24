@@ -317,6 +317,7 @@ public class ModListScreen extends Screen {
         final ModsList.Entry previousSelected = this.displayList.getSelected();
 
         final boolean showLibraries = this.platform.shouldShowLibraries();
+        final boolean showBuiltinMods = this.platform.shouldShowBuiltinMods();
         final String filter = this.search == null ? "" : this.search.getValue().toLowerCase(Locale.ROOT).trim();
         final ArrayList<ModsList.Entry> visible = new ArrayList<>();
 
@@ -326,6 +327,9 @@ public class ModListScreen extends Screen {
             this.currentSort.sort(matches);
             for (ModsList.Entry entry : matches) {
                 if (!showLibraries && entry.displayInfo.isLibrary()) {
+                    continue;
+                }
+                if (!showBuiltinMods && entry.displayInfo.isBuiltin()) {
                     continue;
                 }
                 String name = entry.displayInfo.displayName().getString().toLowerCase(Locale.ROOT);
@@ -344,6 +348,9 @@ public class ModListScreen extends Screen {
                     if (!showLibraries && entry.displayInfo.isLibrary()) {
                         continue;
                     }
+                    if (!showBuiltinMods && entry.displayInfo.isBuiltin()) {
+                        continue;
+                    }
                     roots.add(entry);
                 }
             }
@@ -359,6 +366,9 @@ public class ModListScreen extends Screen {
                     ArrayList<ModsList.Entry> visibleKids = new ArrayList<>();
                     for (ModsList.Entry kid : kids) {
                         if (!showLibraries && kid.displayInfo.isLibrary()) {
+                            continue;
+                        }
+                        if (!showBuiltinMods && kid.displayInfo.isBuiltin()) {
                             continue;
                         }
                         visibleKids.add(kid);

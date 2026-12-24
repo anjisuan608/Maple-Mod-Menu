@@ -31,6 +31,7 @@ public final class FabricConfigManager {
         public boolean checkBetaUpdates = false;
         public boolean checkAlphaUpdates = false;
         public boolean showLibraries = true;
+        public boolean showBuiltinMods = true;
         public boolean countLibraries = true;
         public boolean countChildren = true;
         public boolean countHiddenMods = true;
@@ -133,6 +134,15 @@ public final class FabricConfigManager {
 
     public void setShowLibraries(boolean showLibraries) {
         this.data.showLibraries = showLibraries;
+        save();
+    }
+
+    public boolean showBuiltinMods() {
+        return data.showBuiltinMods;
+    }
+
+    public void setShowBuiltinMods(boolean showBuiltinMods) {
+        this.data.showBuiltinMods = showBuiltinMods;
         save();
     }
 

@@ -50,6 +50,13 @@ public class FabricModListPlatform implements ModListPlatform {
         return result;
     }
 
+    static boolean isBuiltinMod(String id) {
+        return id.equals("java")
+                || id.equals("minecraft")
+                || id.equals("fabricloader")
+                || id.equals("quilt_loader");
+    }
+
     @Override
     public Path getModsFolder() {
         return FabricLoader.getInstance().getGameDir().resolve("mods");
@@ -94,6 +101,11 @@ public class FabricModListPlatform implements ModListPlatform {
     @Override
     public boolean shouldShowLibraries() {
         return FabricConfigManager.get().showLibraries();
+    }
+
+    @Override
+    public boolean shouldShowBuiltinMods() {
+        return FabricConfigManager.get().showBuiltinMods();
     }
 
     /**

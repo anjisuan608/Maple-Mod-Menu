@@ -242,6 +242,11 @@ public class FabricModDisplayInfo implements ModDisplayInfo {
         return false;
     }
 
+    @Override
+    public boolean isBuiltin() {
+        return FabricModListPlatform.isBuiltinMod(id());
+    }
+
     public boolean isHidden() {
         if (metadata.containsCustomValue("fabric-loom:generated")) {
             return true;

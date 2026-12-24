@@ -28,6 +28,7 @@ public class FabricConfigScreen extends Screen {
     private final FabricConfigManager config;
     private boolean useIconAsBannerFallback;
     private boolean showLibraries;
+    private boolean showBuiltinMods;
     private boolean countLibraries;
     private boolean countChildren;
     private boolean countHiddenMods;
@@ -46,6 +47,7 @@ public class FabricConfigScreen extends Screen {
         this.config = config;
         this.useIconAsBannerFallback = config.useIconAsBannerFallback();
         this.showLibraries = config.showLibraries();
+        this.showBuiltinMods = config.showBuiltinMods();
         this.countLibraries = config.countLibraries();
         this.countChildren = config.countChildren();
         this.countHiddenMods = config.countHiddenMods();
@@ -74,6 +76,10 @@ public class FabricConfigScreen extends Screen {
         rows.addChild(label("maplemodmenu.config.fabric.showLibraries"));
         rows.addChild(toggle("maplemodmenu.config.fabric.showLibraries", this.showLibraries,
                 (_, val) -> this.showLibraries = val));
+
+        rows.addChild(label("maplemodmenu.config.fabric.showBuiltinMods"));
+        rows.addChild(toggle("maplemodmenu.config.fabric.showBuiltinMods", this.showBuiltinMods,
+                (_, val) -> this.showBuiltinMods = val));
 
         rows.addChild(label("maplemodmenu.config.fabric.countLibraries"));
         rows.addChild(toggle("maplemodmenu.config.fabric.countLibraries", this.countLibraries,
@@ -147,6 +153,7 @@ public class FabricConfigScreen extends Screen {
 
         this.config.setUseIconAsBannerFallback(this.useIconAsBannerFallback);
         this.config.setShowLibraries(this.showLibraries);
+        this.config.setShowBuiltinMods(this.showBuiltinMods);
         this.config.setCountLibraries(this.countLibraries);
         this.config.setCountChildren(this.countChildren);
         this.config.setCountHiddenMods(this.countHiddenMods);

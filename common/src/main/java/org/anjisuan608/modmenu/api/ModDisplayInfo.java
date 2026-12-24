@@ -60,4 +60,11 @@ public interface ModDisplayInfo {
     default boolean isLibrary() {
         return false;
     }
+
+    /**
+     * Whether this entry is a built-in / virtual mod (e.g. Java, Minecraft, Fabric Loader, Quilt Loader).
+     */
+    default boolean isBuiltin() {
+        return false;
+    }
 }

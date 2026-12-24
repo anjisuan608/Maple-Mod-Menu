@@ -48,6 +48,8 @@
   "maplemodmenu.config.fabric.useIconAsBannerFallback.tooltip": "当模组未单独声明横幅（banner）时，在详情页顶部显示模组图标。",
   "maplemodmenu.config.fabric.showLibraries": "显示前置模组",
   "maplemodmenu.config.fabric.showLibraries.tooltip": "在模组列表中显示前置/库模组。",
+  "maplemodmenu.config.fabric.showBuiltinMods": "显示内置模组/虚拟模组",
+  "maplemodmenu.config.fabric.showBuiltinMods.tooltip": "在模组列表中显示 Java、Minecraft、Fabric Loader 和 Quilt Loader。不影响主菜单左下角的模组统计。",
   "maplemodmenu.config.fabric.countLibraries": "统计前置模组",
   "maplemodmenu.config.fabric.countLibraries.tooltip": "在主菜单左下角的模组数量中计入前置/库模组。",
   "maplemodmenu.config.fabric.countChildren": "统计附属模组",

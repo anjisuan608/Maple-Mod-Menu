@@ -48,6 +48,8 @@
   "maplemodmenu.config.fabric.useIconAsBannerFallback.tooltip": "Display a mod's icon at the top of the info panel when no separate banner is declared.",
   "maplemodmenu.config.fabric.showLibraries": "Show Library Mods",
   "maplemodmenu.config.fabric.showLibraries.tooltip": "Display library / prerequisite mods in the mod list.",
+  "maplemodmenu.config.fabric.showBuiltinMods": "Show Built-in / Virtual Mods",
+  "maplemodmenu.config.fabric.showBuiltinMods.tooltip": "Display built-in / virtual entries (Java, Minecraft, Fabric Loader, Quilt Loader) in the mod list. Does not affect the mod count.",
   "maplemodmenu.config.fabric.countLibraries": "Count Library Mods",
   "maplemodmenu.config.fabric.countLibraries.tooltip": "Include library / prerequisite mods in the Title Screen mod count.",
   "maplemodmenu.config.fabric.countChildren": "Count Child Mods",
