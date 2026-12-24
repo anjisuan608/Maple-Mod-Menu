@@ -82,10 +82,6 @@ public final class ForgeConfigManager {
             PIN_UPDATES_TO_TOP.set(values.pinUpdatesToTop());
             REMEMBER_SEARCH_QUERY.set(values.rememberSearchQuery());
             USE_LOGO_AS_ICON_FALLBACK.set(values.useLogoAsIconFallback());
-            MAX_LOGO_FILE_SIZE_BYTES.set(values.maxLogoFileSizeBytes());
-            MAX_LOGO_DIMENSION.set(values.maxLogoDimension());
-            REQUIRE_SQUARE_LOGO.set(values.requireSquareLogo());
-            MAX_LOGO_ASPECT_RATIO.set(values.maxLogoAspectRatio());
             SPEC.save();
         });
     }

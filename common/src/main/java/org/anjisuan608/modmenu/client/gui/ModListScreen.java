@@ -330,9 +330,37 @@ public class ModListScreen extends Screen {
         for (ModsList.Entry entry : this.allEntries) {
             existingIds.add(entry.displayInfo.id());
         }
+
+        Map<String, String> parentOf = new HashMap<>();
         for (ModsList.Entry entry : this.allEntries) {
+            String id = entry.displayInfo.id();
             String parentId = entry.displayInfo.parentId();
-            if (parentId != null && !parentId.isEmpty() && !parentId.equals(entry.displayInfo.id()) && existingIds.contains(parentId)) {
+            if (parentId != null && !parentId.isEmpty() && !parentId.equals(id) && existingIds.contains(parentId)) {
+                parentOf.put(id, parentId);
+            }
+        }
+
+        // Detect parent cycles so cyclic entries remain visible as roots instead of disappearing
+        Set<String> cycleNodes = new HashSet<>();
+        for (String startId : parentOf.keySet()) {
+            Set<String> visiting = new HashSet<>();
+            String current = startId;
+            while (current != null && visiting.add(current)) {
+                current = parentOf.get(current);
+            }
+            if (current != null) {
+                String node = current;
+                do {
+                    cycleNodes.add(node);
+                    node = parentOf.get(node);
+                } while (node != null && !node.equals(current));
+            }
+        }
+        cycleNodes.forEach(parentOf::remove);
+
+        for (ModsList.Entry entry : this.allEntries) {
+            String parentId = parentOf.get(entry.displayInfo.id());
+            if (parentId != null) {
                 this.childrenByParent.computeIfAbsent(parentId, _ -> new ArrayList<>()).add(entry);
                 entry.isChild = true;
             } else {

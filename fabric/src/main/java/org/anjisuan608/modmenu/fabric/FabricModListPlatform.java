@@ -15,6 +15,7 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.concurrent.atomic.AtomicInteger;
 import java.util.function.UnaryOperator;
 import net.fabricmc.loader.api.FabricLoader;
 import net.fabricmc.loader.api.ModContainer;
@@ -37,6 +38,7 @@ public class FabricModListPlatform implements ModListPlatform {
     private final Map<String, UpdateChecker> updateCheckers = new HashMap<>();
     private final Map<String, VersionCheckInfo> updateResults = new ConcurrentHashMap<>();
     private final AtomicBoolean updateChecksStarted = new AtomicBoolean(false);
+    private final AtomicInteger checkGeneration = new AtomicInteger(0);
 
     @Override
     public List<ModDisplayInfo> collectMods() {
@@ -118,11 +120,24 @@ public class FabricModListPlatform implements ModListPlatform {
         return FabricConfigManager.get().rememberSearchQuery();
     }
 
+    private static volatile int cachedDisplayedModCount = -1;
+
+    /**
+     * Invalidates the cached TitleScreen mod count so it is recomputed on the next render.
+     */
+    static void invalidateDisplayedModCount() {
+        cachedDisplayedModCount = -1;
+    }
+
     /**
      * Computes the mod count displayed on the bottom-left of {@code TitleScreen}
      * according to {@code countLibraries}, {@code countChildren}, and {@code countHiddenMods}.
      */
     public static int getDisplayedModCount() {
+        int cached = cachedDisplayedModCount;
+        if (cached >= 0) {
+            return cached;
+        }
         FabricConfigManager config = FabricConfigManager.get();
         boolean countLibraries = config.countLibraries();
         boolean countChildren = config.countChildren();
@@ -156,6 +171,7 @@ public class FabricModListPlatform implements ModListPlatform {
             }
             count++;
         }
+        cachedDisplayedModCount = count;
         return count;
     }
 
@@ -166,6 +182,7 @@ public class FabricModListPlatform implements ModListPlatform {
 
     void retriggerUpdateChecks() {
         ensureEntrypointsLoaded();
+        checkGeneration.incrementAndGet();
         updateResults.clear();
         updateChecksStarted.set(false);
         startUpdateChecksIfNeeded();
@@ -226,6 +243,7 @@ public class FabricModListPlatform implements ModListPlatform {
             return;
         }
         Map<String, UpdateChecker> snapshot = new HashMap<>(updateCheckers);
+        final int generation = checkGeneration.get();
         ExecutorService executor = Executors.newSingleThreadExecutor(runnable -> {
             Thread thread = new Thread(runnable, "MapleModMenu-UpdateChecker");
             thread.setDaemon(true);
@@ -233,7 +251,11 @@ public class FabricModListPlatform implements ModListPlatform {
         });
         executor.execute(() -> {
             try {
-                FabricUpdateChecker.checkAll(snapshot, updateResults);
+                FabricUpdateChecker.checkAll(
+                        snapshot,
+                        updateResults,
+                        () -> checkGeneration.get() != generation || !FabricConfigManager.get().enableUpdateChecks()
+                );
             } finally {
                 executor.shutdown();
             }

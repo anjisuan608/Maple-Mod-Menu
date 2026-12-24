@@ -38,7 +38,7 @@ jobs:
             VERSION="26-${CLEAN_TAG}"
             IS_RELEASE="true"
           elif [[ "${GITHUB_EVENT_NAME}" == "pull_request" ]]; then
-            SHORT_SHA="${GITHUB_HEAD_SHA_OVERRIDE:-${{ github.event.pull_request.head.sha }}}"
+            SHORT_SHA="${{ github.event.pull_request.head.sha }}"
             SHORT_SHA="${SHORT_SHA:0:6}"
             VERSION="26-pr-${SHORT_SHA}"
             IS_RELEASE="false"

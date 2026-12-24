@@ -155,21 +155,31 @@ public final class CycleButtonCompat {
     }
 
     private static Method findMethod(Class<?> owner, String name, int paramCount, Class<?>[] expectedTypes) throws NoSuchMethodException {
+        Method fallback = null;
         for (Method method : owner.getMethods()) {
             if (!method.getName().equals(name) || method.getParameterCount() != paramCount) {
                 continue;
             }
             Class<?>[] actual = method.getParameterTypes();
-            boolean matches = true;
+            boolean exact = true;
+            boolean assignable = true;
             for (int i = 0; i < paramCount; i++) {
-                if (!actual[i].isAssignableFrom(expectedTypes[i]) && !expectedTypes[i].isAssignableFrom(actual[i])) {
-                    matches = false;
-                    break;
+                if (actual[i] != expectedTypes[i]) {
+                    exact = false;
+                }
+                if (!actual[i].isAssignableFrom(expectedTypes[i])) {
+                    assignable = false;
                 }
             }
-            if (matches) {
+            if (exact) {
                 return method;
             }
+            if (assignable && fallback == null) {
+                fallback = method;
+            }
+        }
+        if (fallback != null) {
+            return fallback;
         }
         throw new NoSuchMethodException(owner.getName() + "#" + name + " with " + paramCount + " parameters");
     }

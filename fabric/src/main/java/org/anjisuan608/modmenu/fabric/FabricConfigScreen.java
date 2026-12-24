@@ -176,6 +176,7 @@ public class FabricConfigScreen extends Screen {
         this.config.setEnableUpdateChecks(this.enableUpdateChecks);
         this.config.setCheckBetaUpdates(this.checkBetaUpdates);
         this.config.setCheckAlphaUpdates(this.checkAlphaUpdates);
+        FabricModListPlatform.invalidateDisplayedModCount();
 
         if (updateSettingsChanged && MapleModMenu.isInitialized() && MapleModMenu.platform() instanceof FabricModListPlatform fabricPlatform) {
             fabricPlatform.retriggerUpdateChecks();

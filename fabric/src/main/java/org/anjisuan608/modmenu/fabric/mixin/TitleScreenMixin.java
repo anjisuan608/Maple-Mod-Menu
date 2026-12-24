@@ -9,6 +9,7 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.util.ARGB;
 import org.anjisuan608.modmenu.MapleModMenu;
 import org.anjisuan608.modmenu.compat.RenderCompat;
+import org.anjisuan608.modmenu.compat.WidgetCompat;
 import org.anjisuan608.modmenu.fabric.FabricModListPlatform;
 import org.anjisuan608.modmenu.fabric.MapleModMenuFabric;
 import org.spongepowered.asm.mixin.Mixin;
@@ -68,7 +69,7 @@ public abstract class TitleScreenMixin {
             return;
         }
         Button modsButton = MapleModMenuFabric.getTitleScreenModsButton();
-        if (modsButton == null) {
+        if (modsButton == null || !WidgetCompat.isVisible(modsButton)) {
             return;
         }
 

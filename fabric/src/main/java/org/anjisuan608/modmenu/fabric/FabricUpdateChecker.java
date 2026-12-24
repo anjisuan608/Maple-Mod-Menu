@@ -29,6 +29,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.function.BooleanSupplier;
 import net.fabricmc.loader.api.FabricLoader;
 import net.fabricmc.loader.api.ModContainer;
 import net.fabricmc.loader.api.metadata.CustomValue;
@@ -59,18 +60,24 @@ final class FabricUpdateChecker {
 
     static void checkAll(
             Map<String, UpdateChecker> customCheckers,
-            Map<String, VersionCheckInfo> results
+            Map<String, VersionCheckInfo> results,
+            BooleanSupplier isStale
     ) {
         // 1) Run custom ModMenuApi UpdateCheckers
-        UpdateChannel preferred = UpdateChannel.getUserPreference();
         Set<String> checkedByCustom = new HashSet<>();
         for (Map.Entry<String, UpdateChecker> entry : customCheckers.entrySet()) {
+            if (isStale.getAsBoolean()) {
+                return;
+            }
             String modId = entry.getKey();
             UpdateChecker checker = entry.getValue();
             checkedByCustom.add(modId);
             try {
                 UpdateInfo info = checker.checkForUpdates();
-                if (info != null && info.isUpdateAvailable() && isChannelAllowed(info.getUpdateChannel(), preferred)) {
+                if (isStale.getAsBoolean()) {
+                    return;
+                }
+                if (info != null && info.isUpdateAvailable() && isChannelAllowed(info.getUpdateChannel())) {
                     Component message = info.getUpdateMessage();
                     String targetText = message != null ? message.getString() : "";
                     String link = info.getDownloadLink();
@@ -90,9 +97,13 @@ final class FabricUpdateChecker {
             }
         }
 
+        if (isStale.getAsBoolean()) {
+            return;
+        }
+
         // 2) Run Modrinth SHA-512 batch check for remaining top-level mod JARs
         try {
-            checkModrinth(checkedByCustom, results, preferred);
+            checkModrinth(checkedByCustom, results, isStale);
         } catch (Throwable t) {
             MapleModMenu.LOGGER.debug("Modrinth update check failed", t);
         }
@@ -101,10 +112,10 @@ final class FabricUpdateChecker {
     private static void checkModrinth(
             Set<String> skipModIds,
             Map<String, VersionCheckInfo> results,
-            UpdateChannel preferred
+            BooleanSupplier isStale
     ) throws IOException, InterruptedException {
         Map<String, Set<ModContainer>> hashToMods = collectModHashes(skipModIds);
-        if (hashToMods.isEmpty()) {
+        if (hashToMods.isEmpty() || isStale.getAsBoolean()) {
             return;
         }
 
@@ -117,83 +128,86 @@ final class FabricUpdateChecker {
         }
 
         String userAgent = "anjisuan608/MapleModMenu (minecraft/" + mcVersion + ")";
-        HttpClient client = HttpClient.newBuilder()
+        try (HttpClient client = HttpClient.newBuilder()
                 .connectTimeout(TIMEOUT)
-                .build();
-
-        // Step A: fetch current published timestamps
-        Map<String, Instant> currentDates = fetchCurrentDates(client, userAgent, hashToMods.keySet());
-        if (currentDates.isEmpty()) {
-            return;
-        }
-
-        // Step B: fetch latest compatible versions
-        JsonObject updateBody = new JsonObject();
-        JsonArray hashesArray = new JsonArray();
-        for (String hash : currentDates.keySet()) {
-            hashesArray.add(hash);
-        }
-        updateBody.add("hashes", hashesArray);
-        updateBody.addProperty("algorithm", "sha512");
-
-        JsonArray loadersArray = new JsonArray();
-        if (FabricLoader.getInstance().isModLoaded("quilt_loader")) {
-            loadersArray.add("quilt");
-        }
-        loadersArray.add("fabric");
-        updateBody.add("loaders", loadersArray);
-
-        JsonArray gameVersionsArray = new JsonArray();
-        gameVersionsArray.add(mcVersion);
-        updateBody.add("game_versions", gameVersionsArray);
-
-        JsonObject responseJson = postJson(client, userAgent, MODRINTH_VERSION_FILES_UPDATE, updateBody);
-        if (responseJson == null) {
-            return;
-        }
-
-        for (Map.Entry<String, JsonElement> entry : responseJson.entrySet()) {
-            String hash = entry.getKey();
-            if (!entry.getValue().isJsonObject()) {
-                continue;
-            }
-            JsonObject latest = entry.getValue().getAsJsonObject();
-            Instant currentDate = currentDates.get(hash);
-            Instant latestDate = parseInstant(latest, "date_published");
-            if (currentDate == null || latestDate == null || !latestDate.isAfter(currentDate)) {
-                continue;
+                .build()) {
+            // Step A: fetch current published timestamps
+            Map<String, Instant> currentDates = fetchCurrentDates(client, userAgent, hashToMods.keySet());
+            if (currentDates.isEmpty() || isStale.getAsBoolean()) {
+                return;
             }
 
-            UpdateChannel channel = parseChannel(getString(latest, "version_type"));
-            if (!isChannelAllowed(channel, preferred)) {
-                continue;
+            // Step B: fetch latest compatible versions
+            JsonObject updateBody = new JsonObject();
+            JsonArray hashesArray = new JsonArray();
+            for (String hash : currentDates.keySet()) {
+                hashesArray.add(hash);
+            }
+            updateBody.add("hashes", hashesArray);
+            updateBody.addProperty("algorithm", "sha512");
+
+            JsonArray loadersArray = new JsonArray();
+            if (FabricLoader.getInstance().isModLoaded("quilt_loader")) {
+                loadersArray.add("quilt");
+            }
+            loadersArray.add("fabric");
+            updateBody.add("loaders", loadersArray);
+
+            JsonArray gameVersionsArray = new JsonArray();
+            gameVersionsArray.add(mcVersion);
+            updateBody.add("game_versions", gameVersionsArray);
+
+            JsonObject responseJson = postJson(client, userAgent, MODRINTH_VERSION_FILES_UPDATE, updateBody);
+            if (responseJson == null || isStale.getAsBoolean()) {
+                return;
             }
 
-            String versionNumber = getString(latest, "version_number");
-            String projectId = getString(latest, "project_id");
-            String versionId = getString(latest, "id");
-            String changelog = getString(latest, "changelog");
+            for (Map.Entry<String, JsonElement> entry : responseJson.entrySet()) {
+                if (isStale.getAsBoolean()) {
+                    return;
+                }
+                String hash = entry.getKey();
+                if (!entry.getValue().isJsonObject()) {
+                    continue;
+                }
+                JsonObject latest = entry.getValue().getAsJsonObject();
+                Instant currentDate = currentDates.get(hash);
+                Instant latestDate = parseInstant(latest, "date_published");
+                if (currentDate == null || latestDate == null || !latestDate.isAfter(currentDate)) {
+                    continue;
+                }
 
-            String updateUrl = (projectId != null && versionId != null)
-                    ? "https://modrinth.com/project/" + projectId + "/version/" + versionId
-                    : (projectId != null ? "https://modrinth.com/project/" + projectId : null);
+                UpdateChannel channel = parseChannel(getString(latest, "version_type"));
+                if (!isChannelAllowed(channel)) {
+                    continue;
+                }
 
-            Map<String, String> changes = new LinkedHashMap<>();
-            if (versionNumber != null && changelog != null && !changelog.isBlank()) {
-                changes.put(versionNumber, changelog);
-            }
+                String versionNumber = getString(latest, "version_number");
+                String projectId = getString(latest, "project_id");
+                String versionId = getString(latest, "id");
+                String changelog = getString(latest, "changelog");
 
-            VersionCheckInfo info = new VersionCheckInfo(
-                    versionNumber != null ? versionNumber : "new",
-                    updateUrl,
-                    true,
-                    changes
-            );
+                String updateUrl = (projectId != null && versionId != null)
+                        ? "https://modrinth.com/project/" + projectId + "/version/" + versionId
+                        : (projectId != null ? "https://modrinth.com/project/" + projectId : null);
 
-            Set<ModContainer> matchingMods = hashToMods.get(hash);
-            if (matchingMods != null) {
-                for (ModContainer container : matchingMods) {
-                    results.putIfAbsent(container.getMetadata().getId(), info);
+                Map<String, String> changes = new LinkedHashMap<>();
+                if (versionNumber != null && changelog != null && !changelog.isBlank()) {
+                    changes.put(versionNumber, changelog);
+                }
+
+                VersionCheckInfo info = new VersionCheckInfo(
+                        versionNumber != null ? versionNumber : "new",
+                        updateUrl,
+                        true,
+                        changes
+                );
+
+                Set<ModContainer> matchingMods = hashToMods.get(hash);
+                if (matchingMods != null) {
+                    for (ModContainer container : matchingMods) {
+                        results.putIfAbsent(container.getMetadata().getId(), info);
+                    }
                 }
             }
         }
@@ -342,7 +356,7 @@ final class FabricUpdateChecker {
         };
     }
 
-    private static boolean isChannelAllowed(@Nullable UpdateChannel actual, UpdateChannel preferred) {
+    private static boolean isChannelAllowed(@Nullable UpdateChannel actual) {
         if (actual == null) {
             return true;
         }

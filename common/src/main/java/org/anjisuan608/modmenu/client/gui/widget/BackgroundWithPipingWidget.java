@@ -52,7 +52,7 @@ public class BackgroundWithPipingWidget extends AbstractWidget {
     }
 
     private void renderBackground(GuiGraphicsExtractor graphics) {
-        boolean inWorld = this.minecraft == null || this.minecraft.level == null;
+        boolean inWorld = this.minecraft != null && this.minecraft.level != null;
         Identifier headerSeparator = inWorld ? INWORLD_HEADER_SEPARATOR : Screen.HEADER_SEPARATOR;
         Identifier footerSeparator = inWorld ? INWORLD_FOOTER_SEPARATOR : Screen.FOOTER_SEPARATOR;
         RenderCompat.blit(graphics, headerSeparator, this.getX(), this.getY() - 2, 0.0F, 0.0F, this.getWidth(), 2, 32, 2);

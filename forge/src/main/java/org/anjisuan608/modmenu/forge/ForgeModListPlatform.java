@@ -22,6 +22,7 @@ import net.minecraftforge.client.ConfigScreenHandler;
 import net.minecraftforge.fml.ModContainer;
 import net.minecraftforge.fml.ModList;
 import net.minecraftforge.fml.VersionChecker;
+import net.minecraftforge.fml.loading.FMLConfig;
 import net.minecraftforge.fml.loading.FMLPaths;
 import org.anjisuan608.modmenu.MapleModMenu;
 import org.anjisuan608.modmenu.api.ImageResource;
@@ -64,7 +65,14 @@ public class ForgeModListPlatform implements ModListPlatform {
             return null;
         }
         ConfigScreenHandler.ConfigScreenFactory factory = factoryOpt.get();
-        return parent -> factory.screenFunction().apply(Minecraft.getInstance(), parent);
+        return parent -> {
+            try {
+                return factory.screenFunction().apply(Minecraft.getInstance(), parent);
+            } catch (Throwable t) {
+                MapleModMenu.LOGGER.error("Failed to create config screen for mod '{}'", displayInfo.id(), t);
+                return null;
+            }
+        };
     }
 
     @Override
@@ -89,7 +97,7 @@ public class ForgeModListPlatform implements ModListPlatform {
 
     @Override
     public boolean isVersionCheckEnabled() {
-        return true;
+        return FMLConfig.getBoolConfigValue(FMLConfig.ConfigValue.VERSION_CHECK);
     }
 
     @Override

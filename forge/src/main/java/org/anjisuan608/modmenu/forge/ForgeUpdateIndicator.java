@@ -9,6 +9,7 @@ import net.minecraftforge.client.loading.ClientModLoader;
 import net.minecraftforge.fml.VersionChecker;
 import net.minecraftforge.fml.loading.FMLConfig;
 import org.anjisuan608.modmenu.compat.RenderCompat;
+import org.anjisuan608.modmenu.compat.WidgetCompat;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -58,6 +59,10 @@ final class ForgeUpdateIndicator extends TitleScreenModUpdateIndicator {
             return;
         }
         if (!FMLConfig.getBoolConfigValue(FMLConfig.ConfigValue.VERSION_CHECK)) {
+            return;
+        }
+
+        if (!WidgetCompat.isVisible(trackedButton)) {
             return;
         }
 

@@ -33,6 +33,7 @@ import org.jspecify.annotations.Nullable;
  */
 public final class WidgetCompat {
     private static final @Nullable Method SET_VISIBLE_METHOD;
+    private static final @Nullable Method IS_VISIBLE_METHOD;
     private static final @Nullable Field VISIBLE_FIELD;
 
     private static final @Nullable Method BLAZE3D_OPEN_PATH;
@@ -56,16 +57,24 @@ public final class WidgetCompat {
 
     static {
         Method setVisible = null;
+        Method isVisible = null;
         Field visibleField = null;
         try {
             setVisible = AbstractWidget.class.getMethod("setVisible", boolean.class);
         } catch (NoSuchMethodException ignored) {
+        }
+        try {
+            isVisible = AbstractWidget.class.getMethod("isVisible");
+        } catch (NoSuchMethodException ignored) {
+        }
+        if (setVisible == null || isVisible == null) {
             try {
                 visibleField = AbstractWidget.class.getField("visible");
-            } catch (NoSuchFieldException ignored2) {
+            } catch (NoSuchFieldException ignored) {
             }
         }
         SET_VISIBLE_METHOD = setVisible;
+        IS_VISIBLE_METHOD = isVisible;
         VISIBLE_FIELD = visibleField;
 
         Method blazeOpenPath = null;
@@ -251,6 +260,15 @@ public final class WidgetCompat {
                     new Class<?>[]{NarrationElementOutput.class},
                     (obj, method, args) -> {
                         String name = method.getName();
+                        if ("equals".equals(name) && args != null && args.length == 1) {
+                            return obj == args[0];
+                        }
+                        if ("hashCode".equals(name)) {
+                            return System.identityHashCode(obj);
+                        }
+                        if ("toString".equals(name)) {
+                            return "NarrationElementOutputProxy";
+                        }
                         if ("nest".equals(name)) {
                             return holder[0];
                         }
@@ -330,6 +348,20 @@ public final class WidgetCompat {
     }
 
     private WidgetCompat() {}
+
+    public static boolean isVisible(AbstractWidget widget) {
+        try {
+            if (IS_VISIBLE_METHOD != null) {
+                return (boolean) IS_VISIBLE_METHOD.invoke(widget);
+            }
+            if (VISIBLE_FIELD != null) {
+                return VISIBLE_FIELD.getBoolean(widget);
+            }
+        } catch (Throwable t) {
+            MapleModMenu.LOGGER.debug("Failed to read widget visibility", t);
+        }
+        return true;
+    }
 
     public static void setVisible(AbstractWidget widget, boolean visible) {
         try {

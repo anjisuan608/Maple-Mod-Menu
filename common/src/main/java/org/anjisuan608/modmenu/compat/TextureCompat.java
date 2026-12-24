@@ -126,17 +126,24 @@ public final class TextureCompat {
         // 1) Try 26.4+ TextureResources + ExternalTextureProvider
         if (REGISTER_PROVIDER_METHOD != null && TEXTURE_RESOURCES_FROM_2D != null && EXTERNAL_TEXTURE_PROVIDER_CTOR != null
                 && GET_SAMPLER_CACHE != null && GET_CLAMP_TO_EDGE != null) {
+            Object resources = null;
             try {
                 Object samplerCache = GET_SAMPLER_CACHE.invoke(null);
                 Object filterMode = blurred ? FILTER_LINEAR : FILTER_NEAREST;
                 Object sampler = GET_CLAMP_TO_EDGE.invoke(samplerCache, filterMode);
                 Supplier<String> nameSupplier = sprite::toString;
-                Object resources = TEXTURE_RESOURCES_FROM_2D.invoke(null, nameSupplier, image, sampler);
+                resources = TEXTURE_RESOURCES_FROM_2D.invoke(null, nameSupplier, image, sampler);
                 Object provider = EXTERNAL_TEXTURE_PROVIDER_CTOR.newInstance(resources);
                 REGISTER_PROVIDER_METHOD.invoke(textureManager, sprite, provider);
                 AutoCloseable closeable = resources instanceof AutoCloseable c ? c : null;
                 return new LoadedImage(sprite, width, height, closeable);
             } catch (Throwable t) {
+                if (resources instanceof AutoCloseable c) {
+                    try {
+                        c.close();
+                    } catch (Exception ignored) {
+                    }
+                }
                 MapleModMenu.LOGGER.warn("Failed to register texture {} via TextureResources API", sprite, t);
             }
         }

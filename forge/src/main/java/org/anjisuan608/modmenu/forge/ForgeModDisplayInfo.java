@@ -202,7 +202,13 @@ public class ForgeModDisplayInfo implements ModDisplayInfo {
             return null;
         }
         try {
-            return new URI(raw);
+            URI uri = new URI(raw);
+            String scheme = uri.getScheme();
+            if (scheme == null || (!scheme.equalsIgnoreCase("http") && !scheme.equalsIgnoreCase("https"))) {
+                MapleModMenu.LOGGER.warn("Ignoring {} URI with unsupported scheme '{}' for mod ID {}", fieldName, raw, id());
+                return null;
+            }
+            return uri;
         } catch (URISyntaxException e) {
             MapleModMenu.LOGGER.warn("Failed to parse {} URI '{}' for mod ID {}", fieldName, raw, id());
             return null;

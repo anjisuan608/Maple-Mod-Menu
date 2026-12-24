@@ -51,21 +51,14 @@ public class ChangelogScreen extends Screen {
         final LinearLayout footer = layout.addToFooter(new LinearLayout(0, 0, LinearLayout.Orientation.HORIZONTAL));
         footer.spacing(4).defaultCellSetting().paddingTop(5);
 
+        final URI updateUri = parseHttpUri(checkInfo.updateUrl());
         final Button updateSiteButton = footer.addChild(Button.builder(translatable("neoforge.screen.mods.changelog.open_site"),
                 _ -> {
-                    if (this.checkInfo.updateUrl() != null) {
-                        ConfirmLinkScreen.confirmLinkNow(this, URI.create(this.checkInfo.updateUrl()));
+                    if (updateUri != null) {
+                        ConfirmLinkScreen.confirmLinkNow(this, updateUri);
                     }
                 }).build());
-        updateSiteButton.active = false;
-        if (checkInfo.updateUrl() != null) {
-            try {
-                new URI(checkInfo.updateUrl());
-                updateSiteButton.active = true;
-            } catch (URISyntaxException e) {
-                MapleModMenu.LOGGER.warn("Failed to create update site URI for mod {} update checker: {}", info.id(), checkInfo.updateUrl());
-            }
-        }
+        updateSiteButton.active = updateUri != null;
         footer.addChild(Button.builder(CommonComponents.GUI_BACK, _ -> this.onClose()).build());
 
         final LinearLayout body = new LinearLayout(0, 0, LinearLayout.Orientation.VERTICAL).spacing(4);
@@ -122,5 +115,23 @@ public class ChangelogScreen extends Screen {
     @Override
     public void onClose() {
         WidgetCompat.setScreen(this.minecraft, this.lastScreen);
+    }
+
+    private @Nullable URI parseHttpUri(@Nullable String raw) {
+        if (raw == null || raw.isBlank()) {
+            return null;
+        }
+        try {
+            URI uri = new URI(raw);
+            String scheme = uri.getScheme();
+            if (scheme == null || (!scheme.equalsIgnoreCase("http") && !scheme.equalsIgnoreCase("https"))) {
+                MapleModMenu.LOGGER.warn("Ignoring update site URI with unsupported scheme for mod {}: {}", info.id(), raw);
+                return null;
+            }
+            return uri;
+        } catch (URISyntaxException e) {
+            MapleModMenu.LOGGER.warn("Failed to create update site URI for mod {} update checker: {}", info.id(), raw);
+            return null;
+        }
     }
 }
